@@ -27,6 +27,7 @@ export default async function AdminOverviewPage() {
     { label: "Universities", value: stats.totalUniversities, href: "/admin/universities" },
     { label: "Courses", value: stats.totalCourses, href: "/admin/courses" },
     { label: "Registered Users", value: stats.totalUsers, href: "/admin/users" },
+    { label: "Real Logged-In Users", value: stats.totalRealLogins, href: "/admin/users" },
   ];
 
   return (

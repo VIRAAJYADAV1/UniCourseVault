@@ -9,6 +9,7 @@ import { sanitizePlainText } from "@/lib/security/sanitize";
 import {
   getSessionCookieOptions,
   hashPassword,
+  isHttpsRequest,
   signLocalSessionToken,
 } from "@/lib/security/session";
 import { registerSchema } from "@/lib/validation/schemas";
@@ -39,6 +40,14 @@ export async function POST(request: NextRequest) {
     }
 
     const email = parsed.data.email.toLowerCase();
+    const reservedAdminEmail = process.env.EDUVAULT_ADMIN_EMAIL?.trim().toLowerCase();
+    if (reservedAdminEmail && email === reservedAdminEmail) {
+      return NextResponse.json(
+        { error: "This email is reserved for platform administration." },
+        { status: 409 }
+      );
+    }
+
     const existing = await getUserByEmail(email);
     if (existing) {
       return NextResponse.json(
@@ -52,6 +61,7 @@ export async function POST(request: NextRequest) {
       id: `usr-${crypto.randomUUID()}`,
       email,
       emailVerified: false,
+      loginCount: 0,
       displayName: sanitizePlainText(parsed.data.displayName),
       role: "student", // Hardcoded least-privilege default; client cannot choose role
       preferredCourseIds: [],
@@ -72,8 +82,9 @@ export async function POST(request: NextRequest) {
     const { passwordHash: _omitted, ...safeUser } = user;
     void _omitted;
 
+    const cookieOpts = getSessionCookieOptions(isHttpsRequest(request));
     const response = NextResponse.json({ user: safeUser }, { status: 201 });
-    response.cookies.set(getSessionCookieOptions().name, token, getSessionCookieOptions());
+    response.cookies.set(cookieOpts.name, token, cookieOpts);
     return response;
   } catch (err) {
     captureException(err, { route: "/api/auth/register" });

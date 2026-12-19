@@ -358,6 +358,8 @@ export async function getPlatformStats() {
     totalPendingSubmissions: pendingSubmissions.length,
     totalOpenReports: openReports.length,
     totalUsers: users.length,
+    totalRealLogins: users.filter((u) => (u.loginCount ?? 0) > 0).length,
+    totalVerifiedUsers: users.filter((u) => u.emailVerified).length,
     totalContributors: contributors.length,
     totalSources: sources.length,
     totalDownloads: approvedResources.reduce((sum, r) => sum + (r.downloadCount || 0), 0),

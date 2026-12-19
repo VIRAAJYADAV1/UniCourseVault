@@ -48,8 +48,34 @@ export async function getCurrentUserFromCookies(): Promise<UserProfile | null> {
   const payload = verifyLocalSessionToken(token);
   if (!payload) return null;
   const user = await getById<UserProfile>(COLLECTIONS.USER_PROFILES, payload.uid);
-  if (!user || user.isDisabled) return null;
-  return user;
+  if (user) {
+    if (user.isDisabled) return null;
+    return user;
+  }
+
+  // Rehydrate verified signed session claims across stateless serverless cold starts
+  const now = new Date().toISOString();
+  const hydrated: UserProfile = {
+    id: payload.uid,
+    email: payload.email,
+    emailVerified: true,
+    displayName:
+      payload.uid === "usr-super-admin-owner"
+        ? "Platform Owner"
+        : payload.email.split("@")[0] || "Learner",
+    role: payload.role,
+    preferredCourseIds: [],
+    notificationSettings: {
+      emailModerationUpdates: true,
+      emailNewResources: payload.role === "super_admin",
+      inAppAlerts: true,
+    },
+    isDisabled: false,
+    createdAt: now,
+    updatedAt: now,
+  };
+  await upsertDoc(COLLECTIONS.USER_PROFILES, hydrated).catch(() => undefined);
+  return hydrated;
 }
 
 export async function getCurrentUserFromRequest(request: NextRequest): Promise<UserProfile | null> {

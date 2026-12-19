@@ -76,11 +76,25 @@ export function verifyLocalSessionToken(token: string): SessionTokenPayload | nu
   }
 }
 
-export function getSessionCookieOptions() {
+export function isHttpsRequest(request: {
+  headers: { get(name: string): string | null };
+  nextUrl?: { protocol?: string };
+}): boolean {
+  const proto = request.headers.get("x-forwarded-proto");
+  if (proto) {
+    return proto.split(",")[0].trim() === "https";
+  }
+  if (request.nextUrl?.protocol) {
+    return request.nextUrl.protocol === "https:";
+  }
+  return process.env.NODE_ENV === "production";
+}
+
+export function getSessionCookieOptions(isSecure = process.env.NODE_ENV === "production") {
   return {
     name: SESSION_COOKIE_NAME,
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
+    secure: isSecure,
     sameSite: "lax" as const,
     path: "/",
     maxAge: SESSION_TTL_SECONDS,

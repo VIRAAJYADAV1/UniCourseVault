@@ -23,6 +23,7 @@ export default function LoginPage() {
     setError(null);
     try {
       const fbAuth = getFirebaseClientAuth();
+      let signedInRole: string | undefined;
       if (fbAuth && process.env.NEXT_PUBLIC_EDUVAULT_FIREBASE_LOGIN === "true") {
         const cred = await signInWithEmailAndPassword(fbAuth, email, password);
         const idToken = await cred.user.getIdToken();
@@ -33,6 +34,7 @@ export default function LoginPage() {
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error ?? "Login failed");
+        signedInRole = data.user?.role;
       } else {
         const res = await fetch("/api/auth/login", {
           method: "POST",
@@ -41,11 +43,16 @@ export default function LoginPage() {
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error ?? "Login failed");
+        signedInRole = data.user?.role;
       }
 
       await refreshUser();
       showToast("Welcome back", "Signed in to UniCourseVault.", "success");
-      router.push("/dashboard");
+      const isAdminRole =
+        signedInRole === "super_admin" ||
+        signedInRole === "admin" ||
+        signedInRole === "moderator";
+      router.push(isAdminRole ? "/admin" : "/dashboard");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Invalid email or password.");
     } finally {

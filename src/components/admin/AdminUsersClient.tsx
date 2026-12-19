@@ -100,13 +100,29 @@ export function AdminUsersClient({
     );
   }
 
+  const totalRealLogins = users.filter((u) => (u.loginCount ?? 0) > 0).length;
+  const totalVerified = users.filter((u) => u.emailVerified).length;
+
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">User Management</h1>
-        <p className="mt-1 text-xs text-slate-500">
-          Role assignments require Super Admin authorization and are enforced server-side.
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">User Management</h1>
+          <p className="mt-1 text-xs text-slate-500">
+            Role assignments require Super Admin authorization and are enforced server-side.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <span className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 font-semibold dark:border-slate-800 dark:bg-[#0E192B]">
+            Registered: {users.length}
+          </span>
+          <span className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 font-semibold text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300">
+            Real Logins: {totalRealLogins}
+          </span>
+          <span className="rounded-xl border border-blue-200 bg-blue-50 px-3 py-1.5 font-semibold text-blue-700 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-300">
+            Verified: {totalVerified}
+          </span>
+        </div>
       </div>
 
       <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#0E192B]">
@@ -115,6 +131,7 @@ export function AdminUsersClient({
             <tr>
               <th className="px-4 py-3 font-semibold">User</th>
               <th className="px-4 py-3 font-semibold">Role</th>
+              <th className="px-4 py-3 font-semibold">Real Logins</th>
               <th className="px-4 py-3 font-semibold">Status</th>
               <th className="px-4 py-3 text-right font-semibold">Actions</th>
             </tr>
@@ -137,6 +154,15 @@ export function AdminUsersClient({
                       <option key={r} value={r}>{r}</option>
                     ))}
                   </select>
+                </td>
+                <td className="px-4 py-3">
+                  <p className="font-semibold text-slate-800 dark:text-slate-100">
+                    {u.loginCount ?? 0} {(u.loginCount ?? 0) === 1 ? "login" : "logins"}
+                  </p>
+                  <p className="text-[11px] text-slate-500">
+                    {u.emailVerified ? "Verified" : "Unverified"}
+                    {u.lastLoginAt ? ` · ${new Date(u.lastLoginAt).toLocaleString("en-IN")}` : ""}
+                  </p>
                 </td>
                 <td className="px-4 py-3">
                   {u.isDisabled ? (

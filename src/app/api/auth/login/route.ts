@@ -1,14 +1,16 @@
 import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { COLLECTIONS } from "@/lib/db/collections";
-import { getById, getUserByEmail, upsertDoc } from "@/lib/db/repository";
+import { createAuditLog, getById, getUserByEmail, upsertDoc } from "@/lib/db/repository";
 import { getAdminAuth, shouldUseFirestoreDriver } from "@/lib/firebase/admin";
 import { captureException } from "@/lib/monitoring/logger";
+import { sendTelegramAdminAlert } from "@/lib/notifications/telegram";
 import { verifySameOrigin } from "@/lib/security/csrf";
 import { checkRateLimit, getClientIdentifier } from "@/lib/security/rate-limit";
 import {
   getSessionCookieOptions,
   hashPassword,
+  isHttpsRequest,
   signLocalSessionToken,
   verifyPassword,
 } from "@/lib/security/session";
@@ -68,14 +70,30 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: "This account has been disabled." }, { status: 403 });
       }
 
+      const now = new Date().toISOString();
+      profile = {
+        ...profile,
+        loginCount: (profile.loginCount ?? 0) + 1,
+        lastLoginAt: now,
+        updatedAt: now,
+      };
+      await upsertDoc(COLLECTIONS.USER_PROFILES, profile);
+      await createAuditLog({
+        actorUserId: profile.id,
+        actorEmail: profile.email,
+        actorRole: profile.role,
+        action: "user_login",
+        targetCollection: COLLECTIONS.USER_PROFILES,
+        targetId: profile.id,
+        summary: `Verified login via Firebase (${profile.loginCount} total logins)`,
+        ipAddress: clientIp,
+      });
+
       const { passwordHash: _omit, ...safeProfile } = profile;
       void _omit;
+      const cookieOpts = getSessionCookieOptions(isHttpsRequest(request));
       const response = NextResponse.json({ user: safeProfile });
-      response.cookies.set(
-        getSessionCookieOptions().name,
-        sessionCookie,
-        getSessionCookieOptions()
-      );
+      response.cookies.set(cookieOpts.name, sessionCookie, cookieOpts);
       return response;
     }
 
@@ -97,14 +115,27 @@ export async function POST(request: NextRequest) {
       return crypto.timingSafeEqual(ha, hb);
     };
 
+    const isConfiguredAdminEmail = Boolean(envAdminEmail) && normalizedEmail === envAdminEmail;
     const isConfiguredAdmin =
-      Boolean(envAdminEmail && envAdminPassword && envAdminPassword.length >= 12) &&
+      Boolean(envAdminEmail && envAdminPassword && envAdminPassword.length >= 8) &&
       timingSafeMatch(normalizedEmail, envAdminEmail!) &&
       timingSafeMatch(parsed.data.password, envAdminPassword!);
 
-    let user = await getUserByEmail(normalizedEmail);
+    if (isConfiguredAdminEmail && !isConfiguredAdmin) {
+      return NextResponse.json({ error: "Invalid email or password." }, { status: 401 });
+    }
+
+    let user = isConfiguredAdmin
+      ? (await getUserByEmail(normalizedEmail)) ??
+        (await getById<UserProfile>(COLLECTIONS.USER_PROFILES, "usr-super-admin-owner"))
+      : await getUserByEmail(normalizedEmail);
+
+    if (!isConfiguredAdmin && user?.id === "usr-super-admin-owner") {
+      return NextResponse.json({ error: "Invalid email or password." }, { status: 401 });
+    }
+
+    const now = new Date().toISOString();
     if (isConfiguredAdmin) {
-      const now = new Date().toISOString();
       if (!user) {
         user = {
           id: "usr-super-admin-owner",
@@ -119,35 +150,66 @@ export async function POST(request: NextRequest) {
             inAppAlerts: true,
           },
           passwordHash: hashPassword(envAdminPassword!),
+          loginCount: 1,
+          lastLoginAt: now,
           isDisabled: false,
           createdAt: now,
           updatedAt: now,
         };
-        await upsertDoc(COLLECTIONS.USER_PROFILES, user);
-      } else if (user.role !== "super_admin" || !user.emailVerified) {
+      } else {
         user = {
           ...user,
+          email: envAdminEmail!,
           role: "super_admin",
           emailVerified: true,
+          passwordHash: hashPassword(envAdminPassword!),
+          loginCount: (user.loginCount ?? 0) + 1,
+          lastLoginAt: now,
           isDisabled: false,
           updatedAt: now,
         };
-        await upsertDoc(COLLECTIONS.USER_PROFILES, user);
       }
+      await upsertDoc(COLLECTIONS.USER_PROFILES, user);
     } else if (!user || !user.passwordHash || !verifyPassword(parsed.data.password, user.passwordHash)) {
       return NextResponse.json({ error: "Invalid email or password." }, { status: 401 });
+    } else {
+      user = {
+        ...user,
+        loginCount: (user.loginCount ?? 0) + 1,
+        lastLoginAt: now,
+        updatedAt: now,
+      };
+      await upsertDoc(COLLECTIONS.USER_PROFILES, user);
     }
 
     if (user.isDisabled) {
       return NextResponse.json({ error: "This account has been disabled." }, { status: 403 });
     }
 
+    await createAuditLog({
+      actorUserId: user.id,
+      actorEmail: user.email,
+      actorRole: user.role,
+      action: "user_login",
+      targetCollection: COLLECTIONS.USER_PROFILES,
+      targetId: user.id,
+      summary: `Authenticated sign-in for ${user.email} (${user.loginCount ?? 1} total logins)`,
+      ipAddress: clientIp,
+    });
+
+    if (user.role === "super_admin" || user.role === "admin") {
+      void sendTelegramAdminAlert(
+        `Admin Panel Login\nEmail: ${user.email}\nRole: ${user.role}\nIP: ${clientIp}\nTotal Logins: ${user.loginCount ?? 1}`
+      );
+    }
+
     const token = signLocalSessionToken(user);
     const { passwordHash: _omitted, ...safeUser } = user;
     void _omitted;
 
+    const cookieOpts = getSessionCookieOptions(isHttpsRequest(request));
     const response = NextResponse.json({ user: safeUser });
-    response.cookies.set(getSessionCookieOptions().name, token, getSessionCookieOptions());
+    response.cookies.set(cookieOpts.name, token, cookieOpts);
     return response;
   } catch (err) {
     captureException(err, { route: "/api/auth/login" });

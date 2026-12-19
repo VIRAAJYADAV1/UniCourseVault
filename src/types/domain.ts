@@ -303,6 +303,8 @@ export interface UserProfile {
     inAppAlerts: boolean;
   };
   passwordHash?: string;
+  loginCount?: number;
+  lastLoginAt?: string;
   isDisabled: boolean;
   createdAt: string;
   updatedAt: string;
