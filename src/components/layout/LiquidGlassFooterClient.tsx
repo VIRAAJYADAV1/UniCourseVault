@@ -355,11 +355,11 @@ export function LiquidGlassFooterClient() {
             {/* Melting / Morphing Social Bubbles */}
             <div className="flex items-center gap-2" aria-label="Social and community links">
               <a
-                href="https://github.com/topics/open-educational-resources"
+                href="https://github.com/ayushkumarmall48-svg"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Open Educational Repositories on GitHub"
-                title="GitHub OER Topics"
+                aria-label="Ayush Kumar Mall on GitHub"
+                title="GitHub — Ayush Kumar Mall"
                 className="uv-morph-social inline-flex h-9 w-9 items-center justify-center"
               >
                 <GitHubGlyph />
@@ -368,8 +368,8 @@ export function LiquidGlassFooterClient() {
                 href="https://www.linkedin.com/in/ayush-mall-42b009428"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="UniCourseVault on LinkedIn"
-                title="UniCourseVault on LinkedIn"
+                aria-label="Ayush Kumar Mall on LinkedIn"
+                title="LinkedIn — Ayush Kumar Mall"
                 className="uv-morph-social inline-flex h-9 w-9 items-center justify-center text-xs font-bold"
               >
                 in
