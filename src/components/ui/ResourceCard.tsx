@@ -8,20 +8,20 @@ export function ResourceCard({ resource }: { resource: EnrichedResource }) {
     <article className="uv-liquid-pill uv-card-hover group flex flex-col justify-between rounded-2xl p-5 hover:border-[#1D63D8]/50 dark:hover:border-[#D4AF37]/50">
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1 rounded-full bg-[#1D63D8]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#1D63D8] dark:bg-[#1D63D8]/20 dark:text-blue-300">
+          <span className="inline-flex items-center gap-1 rounded-full bg-[#1D63D8]/30 px-2.5 py-0.5 text-[11px] font-semibold text-[#93C5FD]">
             <FileText className="h-3 w-3" />
             {formatResourceType(resource.resourceType)}
           </span>
           <div className="flex items-center gap-1.5">
             {resource.isOpenEducationalResource && (
-              <span className="rounded-full bg-[#D4AF37]/15 px-2 py-0.5 text-[11px] font-semibold text-[#9A7B16] dark:bg-[#D4AF37]/20 dark:text-[#F0D57A]">
+              <span className="rounded-full bg-[#D4AF37]/20 px-2 py-0.5 text-[11px] font-semibold text-[#F0D57A]">
                 OER
               </span>
             )}
             {resource.verificationStatus === "verified" && (
               <span
                 title="Verified resource metadata"
-                className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400"
+                className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-400"
               >
                 <CheckCircle2 className="h-3.5 w-3.5" />
                 Verified
@@ -31,7 +31,7 @@ export function ResourceCard({ resource }: { resource: EnrichedResource }) {
         </div>
 
         <Link href={`/resources/${resource.slug}`} className="mt-3 block">
-          <h3 className="text-base font-semibold leading-snug text-slate-900 group-hover:text-blue-600 dark:text-slate-100 dark:group-hover:text-blue-400">
+          <h3 className="text-base font-semibold leading-snug text-white group-hover:text-[#93C5FD]">
             {resource.title}
           </h3>
         </Link>
@@ -40,20 +40,20 @@ export function ResourceCard({ resource }: { resource: EnrichedResource }) {
           {resource.description}
         </p>
 
-        <div className="mt-3 flex flex-wrap gap-1.5 text-[11px] text-slate-700 dark:text-slate-200">
+        <div className="mt-3 flex flex-wrap gap-1.5 text-[11px] text-slate-100">
           <Link
             href={`/courses/${resource.courseSlug}`}
-            className="rounded-md border border-white/40 bg-white/30 px-2 py-0.5 font-medium backdrop-blur-sm hover:bg-white/55 dark:border-white/10 dark:bg-white/10 dark:hover:bg-white/20"
+            className="rounded-md border border-white/15 bg-white/10 px-2 py-0.5 font-medium backdrop-blur-sm hover:bg-white/20"
           >
             {resource.courseShortName}
           </Link>
           <Link
             href={`/universities/${resource.universitySlug}`}
-            className="rounded-md border border-white/40 bg-white/30 px-2 py-0.5 font-medium backdrop-blur-sm hover:bg-white/55 dark:border-white/10 dark:bg-white/10 dark:hover:bg-white/20"
+            className="rounded-md border border-white/15 bg-white/10 px-2 py-0.5 font-medium backdrop-blur-sm hover:bg-white/20"
           >
             {resource.universityShortName}
           </Link>
-          <span className="rounded-md border border-white/40 bg-white/30 px-2 py-0.5 backdrop-blur-sm dark:border-white/10 dark:bg-white/10">
+          <span className="rounded-md border border-white/15 bg-white/10 px-2 py-0.5 backdrop-blur-sm">
             {resource.subjectCode ? `${resource.subjectCode} · ` : ""}
             {resource.subjectName}
           </span>

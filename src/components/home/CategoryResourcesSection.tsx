@@ -43,7 +43,7 @@ export function CategoryResourcesSection({
             <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-2xl">
               Category-Wise Learning Resources
             </h2>
-            <p className="mt-1 text-sm text-slate-200">
+            <p className="mt-1 text-sm text-[#0A1B33]/80 dark:text-slate-200">
               Select a category to browse verified OER, NPTEL lectures, IGNOU blocks, and syllabus notes.
             </p>
           </div>
@@ -71,7 +71,7 @@ export function CategoryResourcesSection({
             className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
               selectedCategoryId === "all"
                 ? "bg-[#0A1B33] text-[#F0D57A] ring-1 ring-[#D4AF37]/50 dark:bg-[#1D63D8] dark:text-white"
-                : "uv-liquid-pill text-slate-700 hover:-translate-y-0.5 hover:border-[#1D63D8]/40 dark:text-slate-200"
+                : "uv-liquid-pill text-slate-100 hover:-translate-y-0.5 hover:border-[#1D63D8]/40 hover:text-[#F0D57A]"
             }`}
           >
             All Categories ({resources.length})
@@ -88,7 +88,7 @@ export function CategoryResourcesSection({
                 className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
                   active
                     ? "bg-[#0A1B33] text-[#F0D57A] ring-1 ring-[#D4AF37]/50 dark:bg-[#1D63D8] dark:text-white"
-                    : "uv-liquid-pill text-slate-700 hover:-translate-y-0.5 hover:border-[#1D63D8]/40 dark:text-slate-200"
+                    : "uv-liquid-pill text-slate-100 hover:-translate-y-0.5 hover:border-[#1D63D8]/40 hover:text-[#F0D57A]"
                 }`}
               >
                 {cat.name} ({count})

@@ -127,7 +127,7 @@ export function SiteHeader() {
           >
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute top-1 bottom-1 rounded-full bg-white/80 shadow-sm transition-all duration-300 ease-out dark:bg-[#1D63D8]/40"
+              className="pointer-events-none absolute top-1 bottom-1 rounded-full bg-[#1D63D8]/45 shadow-sm transition-all duration-300 ease-out"
               style={{
                 left: `${navLens.left}px`,
                 width: `${navLens.width}px`,
@@ -145,8 +145,8 @@ export function SiteHeader() {
                   onFocus={(e) => moveNavLens(e.currentTarget)}
                   className={`relative z-10 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors duration-200 ${
                     isActive
-                      ? "bg-[#0A1B33] text-[#F0D57A] shadow-sm dark:bg-[#1D63D8] dark:text-white"
-                      : "text-slate-700 hover:text-[#1D63D8] dark:text-slate-200 dark:hover:text-[#F0D57A]"
+                      ? "bg-[#1D63D8] text-[#F0D57A] shadow-sm"
+                      : "text-slate-100 hover:text-[#F0D57A]"
                   }`}
                 >
                   {link.label}

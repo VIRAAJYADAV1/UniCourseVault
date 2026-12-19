@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireApiPermission } from "@/lib/auth/server-auth";
 import { COLLECTIONS } from "@/lib/db/collections";
-import { createAuditLog, getById, listCollection, upsertDoc } from "@/lib/db/repository";
+import { createAuditLog, deleteDoc, getById, listCollection, upsertDoc } from "@/lib/db/repository";
 import { getAdminAuth, shouldUseFirestoreDriver } from "@/lib/firebase/admin";
 import { verifySameOrigin } from "@/lib/security/csrf";
 import { ContributorProfile, UserProfile } from "@/types/domain";
@@ -100,6 +100,53 @@ export async function PATCH(request: NextRequest) {
       });
     }
   }
+
+  return NextResponse.json({ ok: true });
+}
+
+export async function DELETE(request: NextRequest) {
+  if (!verifySameOrigin(request)) {
+    return NextResponse.json({ error: "Invalid origin." }, { status: 403 });
+  }
+  const auth = await requireApiPermission(request, "users:manage");
+  if (!auth.ok) {
+    return NextResponse.json({ error: auth.error }, { status: auth.status });
+  }
+
+  const body = await request.json().catch(() => null);
+  const userId = typeof body?.userId === "string" ? body.userId.trim() : "";
+  if (!userId) {
+    return NextResponse.json({ error: "User ID is required." }, { status: 400 });
+  }
+  if (userId === auth.user.id || userId === "usr-super-admin-owner") {
+    return NextResponse.json(
+      { error: "Cannot delete the active Super Admin account." },
+      { status: 400 }
+    );
+  }
+
+  const targetUser = await getById<UserProfile>(COLLECTIONS.USER_PROFILES, userId);
+  if (!targetUser) {
+    return NextResponse.json({ error: "User not found." }, { status: 404 });
+  }
+
+  await deleteDoc(COLLECTIONS.USER_PROFILES, userId);
+  if (shouldUseFirestoreDriver()) {
+    const fbAuth = await getAdminAuth();
+    if (fbAuth) {
+      await fbAuth.deleteUser(userId).catch(() => undefined);
+    }
+  }
+
+  await createAuditLog({
+    actorUserId: auth.user.id,
+    actorEmail: auth.user.email,
+    actorRole: auth.user.role,
+    action: "DELETE_USER",
+    targetCollection: COLLECTIONS.USER_PROFILES,
+    targetId: userId,
+    summary: `Deleted user profile ${targetUser.email}`,
+  });
 
   return NextResponse.json({ ok: true });
 }

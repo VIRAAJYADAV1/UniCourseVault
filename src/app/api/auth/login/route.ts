@@ -197,11 +197,13 @@ export async function POST(request: NextRequest) {
       ipAddress: clientIp,
     });
 
-    if (user.role === "super_admin" || user.role === "admin") {
-      void sendTelegramAdminAlert(
-        `Admin Panel Login\nEmail: ${user.email}\nRole: ${user.role}\nIP: ${clientIp}\nTotal Logins: ${user.loginCount ?? 1}`
-      );
-    }
+    const alertTitle =
+      user.role === "super_admin" || user.role === "admin"
+        ? "Admin Panel Login"
+        : "User Login";
+    void sendTelegramAdminAlert(
+      `${alertTitle}\nEmail: ${user.email}\nRole: ${user.role}\nVerified: ${user.emailVerified ? "Yes" : "No"}\nIP: ${clientIp}\nTotal Logins: ${user.loginCount ?? 1}`
+    );
 
     const token = signLocalSessionToken(user);
     const { passwordHash: _omitted, ...safeUser } = user;

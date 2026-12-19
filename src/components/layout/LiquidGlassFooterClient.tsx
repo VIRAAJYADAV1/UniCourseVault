@@ -176,20 +176,20 @@ export function LiquidGlassFooterClient() {
             >
               <span className="h-2 w-2 rounded-full bg-gradient-to-r from-[#1D63D8] to-[#D4AF37]" />
               <span className="text-slate-300">Let&apos;s talk</span>
-              <span className="font-semibold text-[#0A1B33] dark:text-white">
+              <span className="font-semibold text-white">
                 connect@nexuslnu.online
               </span>
-              <ArrowUpRight className="h-3.5 w-3.5 text-[#1D63D8] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 dark:text-[#E7C866]" />
+              <ArrowUpRight className="h-3.5 w-3.5 text-[#E7C866] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </Link>
 
             <div className="flex flex-wrap items-center gap-2">
               <span className="uv-liquid-pill inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium">
                 <span className="text-slate-300">India</span>
-                <span className="font-semibold text-[#0A1B33] dark:text-[#E7C866]">{istTime}</span>
+                <span className="font-semibold text-[#E7C866]">{istTime}</span>
               </span>
               <Link
                 href="/categories"
-                className="uv-liquid-pill hidden sm:inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold text-[#1D63D8] hover:-translate-y-0.5 dark:text-[#93C5FD]"
+                className="uv-liquid-pill hidden sm:inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold text-[#93C5FD] hover:-translate-y-0.5"
               >
                 <Sparkles className="h-3.5 w-3.5 text-[#D4AF37]" />
                 18 Streams · Open OER
@@ -206,7 +206,7 @@ export function LiquidGlassFooterClient() {
                   flow with you.
                 </span>
               </h2>
-              <p className="max-w-md text-sm leading-relaxed text-slate-200">
+              <p className="max-w-md text-sm leading-relaxed text-[#0A1B33]/85 dark:text-slate-200">
                 Verified syllabi, university notes, previous year papers, and open educational
                 resources across India.
               </p>
@@ -243,7 +243,7 @@ export function LiquidGlassFooterClient() {
               >
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute top-1.5 bottom-1.5 rounded-full bg-white/80 shadow-sm transition-all duration-300 ease-out dark:bg-[#1D63D8]/45"
+                  className="pointer-events-none absolute top-1.5 bottom-1.5 rounded-full bg-[#1D63D8]/45 shadow-sm transition-all duration-300 ease-out"
                   style={{
                     left: `${lensRect.left}px`,
                     width: `${lensRect.width}px`,
@@ -256,7 +256,7 @@ export function LiquidGlassFooterClient() {
                     href={item.href}
                     onMouseEnter={(e) => moveLensTo(e.currentTarget)}
                     onFocus={(e) => moveLensTo(e.currentTarget)}
-                    className="relative z-10 rounded-full px-3.5 py-2 text-xs font-semibold text-[#0A1B33] transition-colors hover:text-[#1D63D8] dark:text-slate-100 dark:hover:text-[#F0D57A]"
+                    className="relative z-10 rounded-full px-3.5 py-2 text-xs font-semibold text-slate-100 transition-colors hover:text-[#F0D57A]"
                   >
                     {item.label}
                   </Link>
@@ -267,25 +267,25 @@ export function LiquidGlassFooterClient() {
               <div className="flex flex-wrap items-center gap-2 text-xs">
                 <Link
                   href="/trending"
-                  className="uv-liquid-pill rounded-full px-3.5 py-1.5 font-medium text-slate-700 hover:-translate-y-0.5 dark:text-slate-200"
+                  className="uv-liquid-pill rounded-full px-3.5 py-1.5 font-medium text-slate-100 hover:-translate-y-0.5 hover:text-[#F0D57A]"
                 >
                   Trending
                 </Link>
                 <Link
                   href="/latest"
-                  className="uv-liquid-pill rounded-full px-3.5 py-1.5 font-medium text-slate-700 hover:-translate-y-0.5 dark:text-slate-200"
+                  className="uv-liquid-pill rounded-full px-3.5 py-1.5 font-medium text-slate-100 hover:-translate-y-0.5 hover:text-[#F0D57A]"
                 >
                   Latest Uploads
                 </Link>
                 <Link
                   href="/most-downloaded"
-                  className="uv-liquid-pill rounded-full px-3.5 py-1.5 font-medium text-slate-700 hover:-translate-y-0.5 dark:text-slate-200"
+                  className="uv-liquid-pill rounded-full px-3.5 py-1.5 font-medium text-slate-100 hover:-translate-y-0.5 hover:text-[#F0D57A]"
                 >
                   Most Downloaded
                 </Link>
                 <Link
                   href="/contributors"
-                  className="uv-liquid-pill rounded-full px-3.5 py-1.5 font-medium text-slate-700 hover:-translate-y-0.5 dark:text-slate-200"
+                  className="uv-liquid-pill rounded-full px-3.5 py-1.5 font-medium text-slate-100 hover:-translate-y-0.5 hover:text-[#F0D57A]"
                 >
                   Contributors
                 </Link>
@@ -424,7 +424,7 @@ export function LiquidGlassFooterClient() {
 
           {/* Bottom Mode Switcher & Legal Micro-Links */}
           <div className="mt-5 flex flex-col items-center justify-between gap-3 sm:flex-row">
-            <div className="flex flex-wrap items-center gap-3 text-[11px] font-medium text-slate-200">
+            <div className="flex flex-wrap items-center gap-3 text-[11px] font-medium text-[#0A1B33]/85 dark:text-slate-200">
               <Link href="/privacy-policy" className="hover:underline">Privacy</Link>
               <span>·</span>
               <Link href="/terms" className="hover:underline">Terms</Link>

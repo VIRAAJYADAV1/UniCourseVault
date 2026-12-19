@@ -41,6 +41,21 @@ export function AdminUsersClient({
     showToast("User updated", "Role/status saved and audit-logged.", "success");
   };
 
+  const deleteUserAccount = async (userId: string, email: string) => {
+    const res = await fetch("/api/admin/users", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ userId }),
+    });
+    const d = await res.json();
+    if (!res.ok) {
+      showToast("Delete failed", d.error ?? "Unable to remove user.", "error");
+      return;
+    }
+    setUsers((prev) => prev.filter((u) => u.id !== userId));
+    showToast("User deleted", `${email} removed from registry.`, "success");
+  };
+
   const toggleVerifiedEducator = async (userId: string, nextVal: boolean) => {
     const res = await fetch("/api/admin/users", {
       method: "PATCH",
@@ -171,7 +186,7 @@ export function AdminUsersClient({
                     <span className="text-emerald-600 font-semibold">Active</span>
                   )}
                 </td>
-                <td className="px-4 py-3 text-right">
+                <td className="px-4 py-3 text-right space-x-2">
                   <button
                     type="button"
                     onClick={() => void updateUser(u.id, { isDisabled: !u.isDisabled })}
@@ -179,6 +194,15 @@ export function AdminUsersClient({
                   >
                     {u.isDisabled ? "Enable" : "Disable"}
                   </button>
+                  {u.id !== "usr-super-admin-owner" && (
+                    <button
+                      type="button"
+                      onClick={() => void deleteUserAccount(u.id, u.email)}
+                      className="rounded-lg border border-red-200 px-3 py-1 text-xs font-semibold text-red-600 hover:bg-red-50 dark:border-red-900/50 dark:text-red-400 dark:hover:bg-red-950/40"
+                    >
+                      Delete
+                    </button>
+                  )}
                 </td>
               </tr>
             ))}

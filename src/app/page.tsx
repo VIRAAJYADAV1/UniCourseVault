@@ -70,13 +70,13 @@ export default async function HomePage() {
             >
               <span className="h-2 w-2 rounded-full bg-gradient-to-r from-[#1D63D8] to-[#D4AF37]" />
               <span className="text-slate-300">Let&apos;s talk</span>
-              <span className="font-semibold text-[#0A1B33] dark:text-white">
+              <span className="font-semibold text-white">
                 connect@nexuslnu.online
               </span>
-              <ArrowRight className="h-3.5 w-3.5 text-[#1D63D8] transition-transform group-hover:translate-x-0.5 dark:text-[#E7C866]" />
+              <ArrowRight className="h-3.5 w-3.5 text-[#E7C866] transition-transform group-hover:translate-x-0.5" />
             </Link>
 
-            <span className="uv-liquid-pill inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold text-[#1D63D8] dark:text-[#F0D57A]">
+            <span className="uv-liquid-pill inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold text-[#F0D57A]">
               <Sparkles className="h-3.5 w-3.5 text-[#D4AF37]" />
               India&apos;s Open Academic Discovery Network
             </span>
@@ -91,7 +91,7 @@ export default async function HomePage() {
                   Every Learning Resource.
                 </span>
               </h1>
-              <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-100 sm:text-lg">
+              <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#0A1B33]/85 dark:text-slate-100 sm:text-lg">
                 Explore structured study notes, official syllabi, previous year papers, and open
                 educational materials organized by Category, Course, University, Semester, Subject,
                 and Unit.
@@ -129,8 +129,8 @@ export default async function HomePage() {
 
             {/* Right Quick Browse Frosted Pills */}
             <div className="lg:col-span-5 flex flex-col gap-3">
-              <div className="uv-liquid-pill rounded-3xl p-5">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#1D63D8] dark:text-[#E7C866]">
+              <div className="uv-liquid-pill rounded-3xl p-5 text-white">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#E7C866]">
                   Quick Browse
                 </p>
                 <div className="mt-3 flex flex-wrap gap-2 text-xs">
@@ -188,19 +188,19 @@ export default async function HomePage() {
           {/* Real Database Metrics in Frosted Glass Pills */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div className="uv-liquid-pill rounded-2xl p-4">
-              <p className="text-2xl font-bold text-[#0A1B33] dark:text-white">{stats.totalCategories}</p>
+              <p className="text-2xl font-bold text-white">{stats.totalCategories}</p>
               <p className="text-xs font-medium text-slate-200">Academic Categories</p>
             </div>
             <div className="uv-liquid-pill rounded-2xl p-4">
-              <p className="text-2xl font-bold text-[#0A1B33] dark:text-white">{stats.totalCourses}</p>
+              <p className="text-2xl font-bold text-white">{stats.totalCourses}</p>
               <p className="text-xs font-medium text-slate-200">Active Programmes</p>
             </div>
             <div className="uv-liquid-pill rounded-2xl p-4">
-              <p className="text-2xl font-bold text-[#0A1B33] dark:text-white">{stats.totalUniversities}</p>
+              <p className="text-2xl font-bold text-white">{stats.totalUniversities}</p>
               <p className="text-xs font-medium text-slate-200">Verified Institutions</p>
             </div>
             <div className="uv-liquid-pill rounded-2xl p-4">
-              <p className="text-2xl font-bold text-[#1D63D8] dark:text-[#F0D57A]">
+              <p className="text-2xl font-bold text-[#F0D57A]">
                 {stats.totalApprovedResources}
               </p>
               <p className="text-xs font-medium text-slate-200">Verified Resources</p>
@@ -216,7 +216,7 @@ export default async function HomePage() {
             <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-2xl">
               Popular Programmes Across India
             </h2>
-            <p className="mt-1 text-sm text-slate-200">
+            <p className="mt-1 text-sm text-[#0A1B33]/80 dark:text-slate-200">
               Navigate directly by degree, diploma, or vocational track with university-specific syllabi.
             </p>
           </div>
@@ -241,7 +241,7 @@ export default async function HomePage() {
                 </span>
                 <GraduationCap className="h-4 w-4 text-slate-400 group-hover:text-[#1D63D8] dark:group-hover:text-[#E7C866]" />
               </div>
-              <p className="mt-2.5 line-clamp-2 text-xs font-medium text-slate-800 dark:text-slate-200">
+              <p className="mt-2.5 line-clamp-2 text-xs font-medium text-slate-100">
                 {course.name}
               </p>
               <p className="mt-1 text-[11px] font-medium capitalize text-slate-300">
@@ -262,7 +262,7 @@ export default async function HomePage() {
             <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-2xl">
               Explore All 18 Academic Categories
             </h2>
-            <p className="mt-1 text-sm text-slate-200">
+            <p className="mt-1 text-sm text-[#0A1B33]/80 dark:text-slate-200">
               Dynamic, admin-extensible taxonomy spanning technology, sciences, commerce, law, health, and skills.
             </p>
           </div>
@@ -286,7 +286,7 @@ export default async function HomePage() {
               </span>
               <div className="flex-1">
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                  <h3 className="text-sm font-semibold text-white">
                     {cat.name}
                   </h3>
                   <span className="shrink-0 rounded-full bg-[#D4AF37]/15 px-2 py-0.5 text-[11px] font-semibold text-[#9A7B16] dark:bg-[#D4AF37]/20 dark:text-[#F0D57A]">
@@ -334,7 +334,7 @@ export default async function HomePage() {
                       {uni.state}
                     </span>
                   </div>
-                  <p className="mt-1.5 text-sm font-semibold text-slate-900 dark:text-slate-100">
+                  <p className="mt-1.5 text-sm font-semibold text-white">
                     {uni.officialName}
                   </p>
                   <p className="mt-1 line-clamp-1 text-xs text-slate-300">
