@@ -17,6 +17,7 @@ export async function sendTelegramMessage(
   text: string,
   inlineKeyboard?: TelegramInlineButton[][]
 ): Promise<boolean> {
+  if (process.env.VITEST || process.env.NODE_ENV === "test") return false;
   const token = process.env.TELEGRAM_BOT_TOKEN;
   if (!token || !chatId) return false;
 

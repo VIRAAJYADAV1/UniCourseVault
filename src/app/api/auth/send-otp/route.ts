@@ -34,13 +34,6 @@ export async function POST(request: NextRequest) {
   }
 
   const clientIp = getClientIdentifier(request.headers);
-  const rl = checkRateLimit(`send-otp:${clientIp}`, 5, 15 * 60 * 1000);
-  if (!rl.allowed) {
-    return NextResponse.json(
-      { error: "Too many OTP requests. Please wait a few minutes." },
-      { status: 429 }
-    );
-  }
 
   try {
     const body = await request.json().catch(() => null);
@@ -58,6 +51,13 @@ export async function POST(request: NextRequest) {
     }
 
     const email = emailCheck.normalized;
+    const rl = checkRateLimit(`send-otp:${clientIp}:${email}`, 20, 10 * 60 * 1000);
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: "Too many OTP requests for this email. Please wait a few minutes." },
+        { status: 429 }
+      );
+    }
     const reservedAdminEmail = process.env.EDUVAULT_ADMIN_EMAIL?.trim().toLowerCase();
     if (reservedAdminEmail && email === reservedAdminEmail) {
       return NextResponse.json(

@@ -4,6 +4,12 @@ import { COLLECTIONS } from "@/lib/db/collections";
 import { createAuditLog, getById, getUserByEmail, upsertDoc } from "@/lib/db/repository";
 import { getAdminAuth, shouldUseFirestoreDriver } from "@/lib/firebase/admin";
 import { captureException } from "@/lib/monitoring/logger";
+import {
+  createSignedOtpChallenge,
+  isSmtpConfigured,
+  sendOtpEmail,
+  verifySignedOtpChallenge,
+} from "@/lib/notifications/email";
 import { sendTelegramAdminAlert } from "@/lib/notifications/telegram";
 import { verifySameOrigin } from "@/lib/security/csrf";
 import { checkRateLimit, getClientIdentifier } from "@/lib/security/rate-limit";
@@ -23,7 +29,7 @@ export async function POST(request: NextRequest) {
   }
 
   const clientIp = getClientIdentifier(request.headers);
-  const rl = checkRateLimit(`login:${clientIp}`, 15, 15 * 60 * 1000);
+  const rl = checkRateLimit(`login:${clientIp}`, 35, 15 * 60 * 1000);
   if (!rl.allowed) {
     return NextResponse.json(
       { error: "Too many login attempts. Please wait a few minutes." },
@@ -122,21 +128,64 @@ export async function POST(request: NextRequest) {
       timingSafeMatch(parsed.data.password, envAdminPassword!);
 
     if (isConfiguredAdminEmail && !isConfiguredAdmin) {
+      void sendTelegramAdminAlert(
+        `SECURITY ALERT: Blocked Admin Login Attempt\nEmail: ${normalizedEmail}\nIP: ${clientIp}\nReason: Wrong password`
+      );
       return NextResponse.json({ error: "Invalid email or password." }, { status: 401 });
     }
 
-    let user = isConfiguredAdmin
+    const existing = isConfiguredAdmin
       ? (await getUserByEmail(normalizedEmail)) ??
         (await getById<UserProfile>(COLLECTIONS.USER_PROFILES, "usr-super-admin-owner"))
       : await getUserByEmail(normalizedEmail);
 
-    if (!isConfiguredAdmin && user?.id === "usr-super-admin-owner") {
+    if (!isConfiguredAdmin && existing?.id === "usr-super-admin-owner") {
       return NextResponse.json({ error: "Invalid email or password." }, { status: 401 });
     }
 
+    if (
+      !isConfiguredAdmin &&
+      (!existing || !existing.passwordHash || !verifyPassword(parsed.data.password, existing.passwordHash))
+    ) {
+      return NextResponse.json({ error: "Invalid email or password." }, { status: 401 });
+    }
+
+    if (existing?.isDisabled && !isConfiguredAdmin) {
+      return NextResponse.json({ error: "This account has been disabled." }, { status: 403 });
+    }
+
+    // Two-step 6-digit Email OTP verification on Sign-In when SMTP is active
+    const smtpActive = isSmtpConfigured() && !process.env.VITEST;
+    const otpCode = typeof body?.otpCode === "string" ? body.otpCode.trim() : "";
+    const otpToken = typeof body?.otpToken === "string" ? body.otpToken.trim() : "";
+    if (smtpActive) {
+      if (!otpCode || !otpToken) {
+        const challengeCode = String(crypto.randomInt(100000, 1000000));
+        await sendOtpEmail({
+          toEmail: normalizedEmail,
+          otpCode: challengeCode,
+          displayName: existing?.displayName ?? (isConfiguredAdmin ? "Platform Owner" : "Student"),
+          purpose: "login",
+        });
+        const newOtpToken = createSignedOtpChallenge(normalizedEmail, challengeCode, "login");
+        return NextResponse.json({
+          requiresOtp: true,
+          otpToken: newOtpToken,
+          message: `6-digit login OTP sent to ${normalizedEmail}.`,
+        });
+      }
+      if (!verifySignedOtpChallenge(normalizedEmail, otpCode, otpToken, "login")) {
+        return NextResponse.json(
+          { error: "Invalid or expired 6-digit login OTP. Please request a new code." },
+          { status: 400 }
+        );
+      }
+    }
+
     const now = new Date().toISOString();
+    let user: UserProfile;
     if (isConfiguredAdmin) {
-      if (!user) {
+      if (!existing) {
         user = {
           id: "usr-super-admin-owner",
           email: envAdminEmail!,
@@ -158,29 +207,27 @@ export async function POST(request: NextRequest) {
         };
       } else {
         user = {
-          ...user,
+          ...existing,
           email: envAdminEmail!,
           role: "super_admin",
           emailVerified: true,
           passwordHash: hashPassword(envAdminPassword!),
-          loginCount: (user.loginCount ?? 0) + 1,
+          loginCount: (existing.loginCount ?? 0) + 1,
           lastLoginAt: now,
           isDisabled: false,
           updatedAt: now,
         };
       }
-      await upsertDoc(COLLECTIONS.USER_PROFILES, user);
-    } else if (!user || !user.passwordHash || !verifyPassword(parsed.data.password, user.passwordHash)) {
-      return NextResponse.json({ error: "Invalid email or password." }, { status: 401 });
     } else {
       user = {
-        ...user,
-        loginCount: (user.loginCount ?? 0) + 1,
+        ...existing!,
+        emailVerified: smtpActive ? true : existing!.emailVerified,
+        loginCount: (existing!.loginCount ?? 0) + 1,
         lastLoginAt: now,
         updatedAt: now,
       };
-      await upsertDoc(COLLECTIONS.USER_PROFILES, user);
     }
+    await upsertDoc(COLLECTIONS.USER_PROFILES, user);
 
     if (user.isDisabled) {
       return NextResponse.json({ error: "This account has been disabled." }, { status: 403 });

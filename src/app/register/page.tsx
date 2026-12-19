@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { MailCheck, ShieldCheck, UserPlus } from "lucide-react";
+import { Eye, EyeOff, MailCheck, ShieldCheck, UserPlus } from "lucide-react";
 import { useApp } from "@/components/providers/AppProvider";
 
 export default function RegisterPage() {
@@ -12,6 +12,7 @@ export default function RegisterPage() {
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [otpEnabled, setOtpEnabled] = useState(false);
   const [otpSent, setOtpSent] = useState(false);
   const [otpCode, setOtpCode] = useState("");
@@ -55,11 +56,17 @@ export default function RegisterPage() {
         throw new Error(data.error ?? "Failed to send verification code.");
       }
       setOtpToken(data.otpToken ?? "");
+      setOtpCode("");
       setOtpSent(true);
       setInfoMessage(data.message ?? "6-digit OTP sent to your email inbox.");
       showToast("OTP Sent", "Check your Gmail/email inbox for the 6-digit code.", "success");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not send OTP.");
+      const msg = err instanceof Error ? err.message : "Could not send OTP.";
+      setError(
+        /failed to fetch/i.test(msg)
+          ? "Could not reach server. Please try again in a moment."
+          : msg
+      );
     } finally {
       setSendingOtp(false);
     }
@@ -69,6 +76,17 @@ export default function RegisterPage() {
     e.preventDefault();
     if (otpEnabled && !otpSent) {
       await handleSendOtp();
+      return;
+    }
+    if (
+      password.length < 8 ||
+      !/[A-Z]/.test(password) ||
+      !/[a-z]/.test(password) ||
+      !/[0-9]/.test(password)
+    ) {
+      setError(
+        "Password must be 8+ characters with at least 1 uppercase letter, 1 lowercase letter, and 1 number."
+      );
       return;
     }
     setLoading(true);
@@ -92,7 +110,12 @@ export default function RegisterPage() {
       showToast("Account created", "Welcome to UniCourseVault!", "success");
       router.push("/dashboard");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not register account.");
+      const msg = err instanceof Error ? err.message : "Could not register account.";
+      setError(
+        /failed to fetch/i.test(msg)
+          ? "Could not reach server. Please try again in a moment."
+          : msg
+      );
     } finally {
       setLoading(false);
     }
@@ -200,15 +223,26 @@ export default function RegisterPage() {
             <label htmlFor="reg-password" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
               Password
             </label>
-            <input
-              id="reg-password"
-              type="password"
-              required
-              minLength={8}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
-            />
+            <div className="relative mt-1">
+              <input
+                id="reg-password"
+                type={showPassword ? "text" : "password"}
+                required
+                minLength={8}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-3.5 pr-10 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                title={showPassword ? "Hide password" : "Show password"}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-500 transition hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
             <p className="mt-1 text-[11px] text-slate-500">
               Minimum 8 characters with uppercase, lowercase, and at least one number.
             </p>

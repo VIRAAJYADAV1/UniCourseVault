@@ -3,6 +3,7 @@ import { NextRequest } from "next/server";
 import { COLLECTIONS } from "@/lib/db/collections";
 import { getById, upsertDoc } from "@/lib/db/repository";
 import { getAdminAuth, shouldUseFirestoreDriver } from "@/lib/firebase/admin";
+import { sendTelegramAdminAlert } from "@/lib/notifications/telegram";
 import { Permission, hasPermission } from "@/lib/security/rbac";
 import { SESSION_COOKIE_NAME, verifyLocalSessionToken } from "@/lib/security/session";
 import { UserProfile } from "@/types/domain";
@@ -121,6 +122,9 @@ export async function requireApiPermission(
   const auth = await requireApiUser(request);
   if (!auth.ok) return auth;
   if (!hasPermission(auth.user.role, permission)) {
+    void sendTelegramAdminAlert(
+      `SECURITY ALERT: Unauthorized Admin Access Blocked\nUser: ${auth.user.email} (${auth.user.role})\nRequired: ${permission}\nPath: ${request.nextUrl.pathname}`
+    );
     return { ok: false, status: 403, error: "Forbidden: insufficient role permissions." };
   }
   return auth;

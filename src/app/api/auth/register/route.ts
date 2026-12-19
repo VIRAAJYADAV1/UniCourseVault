@@ -56,7 +56,7 @@ export async function POST(request: NextRequest) {
     const otpToken = typeof body?.otpToken === "string" ? body.otpToken.trim() : "";
     let otpVerified = false;
     if (smtpActive) {
-      if (!otpCode || !otpToken || !verifySignedOtpChallenge(email, otpCode, otpToken)) {
+      if (!otpCode || !otpToken || !verifySignedOtpChallenge(email, otpCode, otpToken, "register")) {
         return NextResponse.json(
           { error: "Please enter the valid 6-digit OTP sent to your email." },
           { status: 400 }

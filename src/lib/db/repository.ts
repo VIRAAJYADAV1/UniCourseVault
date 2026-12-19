@@ -21,6 +21,7 @@ import {
   SEED_UNIVERSITIES,
 } from "./seed-data";
 import { getAdminFirestore, shouldUseFirestoreDriver } from "@/lib/firebase/admin";
+import { sendTelegramAdminAlert } from "@/lib/notifications/telegram";
 import {
   AuditLog,
   Bookmark,
@@ -259,7 +260,13 @@ export async function createAuditLog(params: {
     ...params,
     createdAt: new Date().toISOString(),
   };
-  return upsertDoc(COLLECTIONS.AUDIT_LOGS, log);
+  const saved = await upsertDoc(COLLECTIONS.AUDIT_LOGS, log);
+  if (params.action !== "user_login") {
+    void sendTelegramAdminAlert(
+      `Site Change / Admin Action\nAction: ${params.action}\nBy: ${params.actorEmail} (${params.actorRole})\nTarget: ${params.targetCollection}/${params.targetId}\nSummary: ${params.summary}`
+    );
+  }
+  return saved;
 }
 
 export async function createNotification(params: {
