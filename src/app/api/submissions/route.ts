@@ -4,6 +4,7 @@ import { requireApiUser } from "@/lib/auth/server-auth";
 import { COLLECTIONS } from "@/lib/db/collections";
 import { getSystemSettings, listCollection, upsertDoc } from "@/lib/db/repository";
 import { captureException } from "@/lib/monitoring/logger";
+import { sendTelegramAdminAlert } from "@/lib/notifications/telegram";
 import { verifySameOrigin } from "@/lib/security/csrf";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import { sanitizePlainText } from "@/lib/security/sanitize";
@@ -145,6 +146,10 @@ export async function POST(request: NextRequest) {
       upsertDoc(COLLECTIONS.SUBMISSIONS, submission),
       upsertDoc(COLLECTIONS.MODERATION_QUEUE, queueItem),
     ]);
+
+    void sendTelegramAdminAlert(
+      `New Resource Submission Pending Review\nTitle: ${submission.title}\nBy: ${auth.user.displayName}\nType: ${submission.resourceType}`
+    );
 
     return NextResponse.json(
       {

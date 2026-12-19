@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUserFromRequest } from "@/lib/auth/server-auth";
 import { COLLECTIONS } from "@/lib/db/collections";
 import { upsertDoc } from "@/lib/db/repository";
+import { sendTelegramAdminAlert } from "@/lib/notifications/telegram";
 import { verifySameOrigin } from "@/lib/security/csrf";
 import { checkRateLimit, getClientIdentifier } from "@/lib/security/rate-limit";
 import { sanitizePlainText } from "@/lib/security/sanitize";
@@ -49,5 +50,8 @@ export async function POST(request: NextRequest) {
   };
 
   await upsertDoc(COLLECTIONS.REPORTS, report);
+  void sendTelegramAdminAlert(
+    `New Resource Report (${report.reportType})\nReason: ${report.reason}\nReporter: ${report.reporterEmail}`
+  );
   return NextResponse.json({ reportId: report.id, status: report.status }, { status: 201 });
 }

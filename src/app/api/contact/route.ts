@@ -2,6 +2,7 @@ import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { COLLECTIONS } from "@/lib/db/collections";
 import { upsertDoc } from "@/lib/db/repository";
+import { sendTelegramAdminAlert } from "@/lib/notifications/telegram";
 import { verifySameOrigin } from "@/lib/security/csrf";
 import { checkRateLimit, getClientIdentifier } from "@/lib/security/rate-limit";
 import { sanitizePlainText } from "@/lib/security/sanitize";
@@ -38,5 +39,8 @@ export async function POST(request: NextRequest) {
   };
 
   await upsertDoc(COLLECTIONS.CONTACT_MESSAGES, msg);
+  void sendTelegramAdminAlert(
+    `New Contact / Request Message\nFrom: ${msg.name} (${msg.email})\nSubject: ${msg.subject}\nMessage: ${msg.message}`
+  );
   return NextResponse.json({ ok: true, id: msg.id }, { status: 201 });
 }
