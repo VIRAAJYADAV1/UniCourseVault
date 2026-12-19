@@ -36,7 +36,7 @@ export function ResourceCard({ resource }: { resource: EnrichedResource }) {
           </h3>
         </Link>
 
-        <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+        <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-slate-200">
           {resource.description}
         </p>
 
@@ -60,7 +60,7 @@ export function ResourceCard({ resource }: { resource: EnrichedResource }) {
         </div>
       </div>
 
-      <div className="mt-4 flex items-center justify-between border-t border-white/40 pt-3 text-[11px] text-slate-600 dark:border-white/10 dark:text-slate-300">
+      <div className="mt-4 flex items-center justify-between border-t border-white/15 pt-3 text-[11px] font-medium text-slate-200">
         <span className="truncate max-w-[55%]" title={resource.license}>
           {resource.fileFormat} · {formatFileSize(resource.fileSizeBytes)}
         </span>

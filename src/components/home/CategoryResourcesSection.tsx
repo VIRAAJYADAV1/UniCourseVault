@@ -43,7 +43,7 @@ export function CategoryResourcesSection({
             <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-2xl">
               Category-Wise Learning Resources
             </h2>
-            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+            <p className="mt-1 text-sm text-slate-200">
               Select a category to browse verified OER, NPTEL lectures, IGNOU blocks, and syllabus notes.
             </p>
           </div>

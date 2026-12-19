@@ -112,7 +112,7 @@ export function SiteHeader() {
   ];
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/45 bg-white/20 backdrop-blur-xl shadow-[0_1px_16px_-4px_rgba(10,27,51,0.06)] dark:border-[#93C5FD]/15 dark:bg-[#061121]/22">
+    <header className="sticky top-0 z-40 border-b border-[#93C5FD]/20 bg-[#061121]/65 backdrop-blur-xl shadow-[0_4px_20px_-4px_rgba(0,0,0,0.45)]">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-6">
           <Link href="/" aria-label="UniCourseVault Home">
@@ -173,7 +173,7 @@ export function SiteHeader() {
                 }}
                 placeholder="Search BCA, AKTU, Data Structures, PYQs..."
                 aria-label="Search educational resources"
-                className="uv-liquid-pill w-full rounded-full py-2 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-500 focus:border-[#1D63D8]/60 focus:outline-none dark:text-slate-100 dark:placeholder:text-slate-400"
+                className="uv-liquid-pill w-full rounded-full py-2 pl-9 pr-3 text-sm font-medium text-white placeholder:text-slate-300 focus:border-[#60A5FA] focus:outline-none"
               />
             </div>
           </form>

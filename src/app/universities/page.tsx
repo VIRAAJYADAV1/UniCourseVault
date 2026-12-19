@@ -92,22 +92,22 @@ export default async function UniversitiesDirectoryPage({
                   {uni.officialName}
                 </h2>
               </Link>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs font-medium text-slate-300">
                 {formatInstitutionType(uni.institutionType)} · {uni.district}, {uni.state}
               </p>
 
               <dl className="mt-4 space-y-1.5 text-xs">
                 <div>
                   <dt className="inline font-semibold text-slate-700 dark:text-slate-300">Recognition: </dt>
-                  <dd className="inline text-slate-600 dark:text-slate-400">{uni.recognitionInfo}</dd>
+                  <dd className="inline text-slate-200">{uni.recognitionInfo}</dd>
                 </div>
                 <div>
                   <dt className="inline font-semibold text-slate-700 dark:text-slate-300">Accreditation: </dt>
-                  <dd className="inline text-slate-600 dark:text-slate-400">{uni.accreditationInfo}</dd>
+                  <dd className="inline text-slate-200">{uni.accreditationInfo}</dd>
                 </div>
                 <div>
                   <dt className="inline font-semibold text-slate-700 dark:text-slate-300">Approval: </dt>
-                  <dd className="inline text-slate-600 dark:text-slate-400">{uni.approvalInfo}</dd>
+                  <dd className="inline text-slate-200">{uni.approvalInfo}</dd>
                 </div>
               </dl>
             </div>
@@ -123,7 +123,7 @@ export default async function UniversitiesDirectoryPage({
                 href={uni.officialWebsite}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
+                className="inline-flex items-center gap-1 text-slate-200 hover:text-white"
               >
                 Official Site <ExternalLink className="h-3 w-3" />
               </a>

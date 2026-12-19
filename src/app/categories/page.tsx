@@ -99,7 +99,7 @@ export default async function CategoriesPage({
 
               {catResources.length > 0 && (
                 <div className="mt-4 border-t border-white/40 pt-3 dark:border-white/10">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-300">
                     Featured Resources
                   </p>
                   <ul className="mt-1.5 space-y-1 text-xs">

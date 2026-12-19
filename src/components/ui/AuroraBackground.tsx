@@ -126,15 +126,15 @@ const FRAGMENT_SHADER = `
     lightColor = clamp(lightColor, 0.0, 1.0);
 
     // Dark mode: deep clear sapphire water with cyan-gold reflections
-    vec3 darkShallow = vec3(0.03, 0.09, 0.19);
-    vec3 darkDeep = vec3(0.05, 0.17, 0.34);
+    vec3 darkShallow = vec3(0.02, 0.06, 0.15);
+    vec3 darkDeep = vec3(0.04, 0.13, 0.27);
     vec3 darkBase = mix(darkShallow, darkDeep, depthMix * 0.78 + softSheen * 0.22);
     vec3 darkColor = darkBase
-      + vec3(0.10, 0.48, 0.76) * caustics * 0.42
-      + vec3(0.82, 0.76, 0.52) * spec * 0.65;
+      + vec3(0.10, 0.45, 0.72) * caustics * 0.34
+      + vec3(0.82, 0.76, 0.52) * spec * 0.58;
 
     vec3 finalColor = mix(lightColor, darkColor, uDark);
-    float alpha = mix(0.84, 0.86, uDark);
+    float alpha = mix(0.84, 0.90, uDark);
 
     gl_FragColor = vec4(finalColor, alpha);
   }

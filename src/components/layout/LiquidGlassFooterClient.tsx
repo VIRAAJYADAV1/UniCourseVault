@@ -185,7 +185,7 @@ export function LiquidGlassFooterClient() {
               className="uv-liquid-pill group inline-flex items-center gap-3 rounded-full px-4 py-2 text-xs font-medium hover:-translate-y-0.5"
             >
               <span className="h-2 w-2 rounded-full bg-gradient-to-r from-[#1D63D8] to-[#D4AF37]" />
-              <span className="text-slate-500 dark:text-slate-400">Let&apos;s talk</span>
+              <span className="text-slate-300">Let&apos;s talk</span>
               <span className="font-semibold text-[#0A1B33] dark:text-white">
                 connect@nexuslnu.online
               </span>
@@ -194,7 +194,7 @@ export function LiquidGlassFooterClient() {
 
             <div className="flex flex-wrap items-center gap-2">
               <span className="uv-liquid-pill inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium">
-                <span className="text-slate-500 dark:text-slate-400">India</span>
+                <span className="text-slate-300">India</span>
                 <span className="font-semibold text-[#0A1B33] dark:text-[#E7C866]">{istTime}</span>
               </span>
               <Link
@@ -216,7 +216,7 @@ export function LiquidGlassFooterClient() {
                   flow with you.
                 </span>
               </h2>
-              <p className="max-w-md text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+              <p className="max-w-md text-sm leading-relaxed text-slate-200">
                 Verified syllabi, university notes, previous year papers, and open educational
                 resources across India.
               </p>
@@ -232,7 +232,7 @@ export function LiquidGlassFooterClient() {
                   onChange={(e) => setQuickQuery(e.target.value)}
                   placeholder="Quick search BCA, AKTU, VTU, PYQs..."
                   aria-label="Quick search in footer"
-                  className="w-full bg-transparent text-xs font-medium text-[#0A1B33] placeholder:text-slate-500 focus:outline-none dark:text-white dark:placeholder:text-slate-400"
+                  className="w-full bg-transparent text-xs font-medium text-white placeholder:text-slate-300 focus:outline-none"
                 />
                 <button
                   type="submit"
@@ -365,7 +365,7 @@ export function LiquidGlassFooterClient() {
               <Link href="/" aria-label="UniCourseVault Home" className="shrink-0">
                 <BrandLogo size="sm" showSubtext={false} />
               </Link>
-              <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
+              <span className="text-xs font-medium text-slate-200">
                 &copy; {new Date().getFullYear()} UniCourseVault, made in India
               </span>
             </div>
@@ -424,7 +424,7 @@ export function LiquidGlassFooterClient() {
 
           {/* Bottom Mode Switcher & Legal Micro-Links */}
           <div className="mt-5 flex flex-col items-center justify-between gap-3 sm:flex-row">
-            <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-600 dark:text-slate-400">
+            <div className="flex flex-wrap items-center gap-3 text-[11px] font-medium text-slate-200">
               <Link href="/privacy-policy" className="hover:underline">Privacy</Link>
               <span>·</span>
               <Link href="/terms" className="hover:underline">Terms</Link>
@@ -443,7 +443,7 @@ export function LiquidGlassFooterClient() {
                 className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 transition ${
                   footerMode === "directory"
                     ? "bg-[#0A1B33] text-[#F0D57A] dark:bg-[#1D63D8] dark:text-white"
-                    : "text-slate-600 dark:text-slate-300"
+                    : "text-slate-200"
                 }`}
               >
                 <LayoutGrid className="h-3 w-3" />
@@ -455,7 +455,7 @@ export function LiquidGlassFooterClient() {
                 className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 transition ${
                   footerMode === "liquid"
                     ? "bg-[#0A1B33] text-[#F0D57A] dark:bg-[#1D63D8] dark:text-white"
-                    : "text-slate-600 dark:text-slate-300"
+                    : "text-slate-200"
                 }`}
               >
                 <Droplets className="h-3 w-3" />
