@@ -1,9 +1,13 @@
 import crypto from "crypto";
-import dns from "dns";
 import { NextRequest, NextResponse } from "next/server";
 import { COLLECTIONS } from "@/lib/db/collections";
 import { getUserByEmail, upsertDoc } from "@/lib/db/repository";
 import { captureException } from "@/lib/monitoring/logger";
+import {
+  isSmtpConfigured,
+  validateRealEmailCandidate,
+  verifySignedOtpChallenge,
+} from "@/lib/notifications/email";
 import { sendTelegramAdminAlert } from "@/lib/notifications/telegram";
 import { verifySameOrigin } from "@/lib/security/csrf";
 import { checkRateLimit, getClientIdentifier } from "@/lib/security/rate-limit";
@@ -16,50 +20,6 @@ import {
 } from "@/lib/security/session";
 import { registerSchema } from "@/lib/validation/schemas";
 import { UserProfile } from "@/types/domain";
-
-const DISPOSABLE_OR_FAKE_DOMAINS = new Set([
-  "mailinator.com",
-  "yopmail.com",
-  "tempmail.com",
-  "10minutemail.com",
-  "guerrillamail.com",
-  "trashmail.com",
-  "throwawaymail.com",
-  "fakeinbox.com",
-  "sharklasers.com",
-]);
-
-const OBVIOUS_FAKE_LOCAL_PARTS = new Set([
-  "xyz",
-  "abc",
-  "abcd",
-  "test",
-  "fake",
-  "dummy",
-  "asdf",
-  "qwerty",
-  "temp",
-  "demo",
-  "123",
-  "1234",
-  "12345",
-  "raju",
-]);
-
-async function hasValidMailDomain(domain: string): Promise<boolean> {
-  if (process.env.VITEST || process.env.NODE_ENV === "test") {
-    return true;
-  }
-  try {
-    const records = await Promise.race([
-      dns.promises.resolveMx(domain),
-      new Promise<never>((_, reject) => setTimeout(() => reject(new Error("timeout")), 2000)),
-    ]);
-    return Array.isArray(records) && records.length > 0;
-  } catch {
-    return false;
-  }
-}
 
 export async function POST(request: NextRequest) {
   if (!verifySameOrigin(request)) {
@@ -85,24 +45,24 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const email = parsed.data.email.toLowerCase();
-    const [localPart = "", domain = ""] = email.split("@");
-    if (
-      DISPOSABLE_OR_FAKE_DOMAINS.has(domain) ||
-      OBVIOUS_FAKE_LOCAL_PARTS.has(localPart) ||
-      /^(test|fake|dummy|asdf)\d*$/i.test(localPart)
-    ) {
-      return NextResponse.json(
-        { error: "Please use a genuine personal Gmail or university email address." },
-        { status: 400 }
-      );
+    const emailCheck = await validateRealEmailCandidate(parsed.data.email);
+    if (!emailCheck.ok) {
+      return NextResponse.json({ error: emailCheck.error }, { status: 400 });
     }
+    const email = emailCheck.normalized;
 
-    if (!(await hasValidMailDomain(domain))) {
-      return NextResponse.json(
-        { error: "Email domain does not appear to accept mail. Please enter a real email." },
-        { status: 400 }
-      );
+    const smtpActive = isSmtpConfigured() && !process.env.VITEST;
+    const otpCode = typeof body?.otpCode === "string" ? body.otpCode.trim() : "";
+    const otpToken = typeof body?.otpToken === "string" ? body.otpToken.trim() : "";
+    let otpVerified = false;
+    if (smtpActive) {
+      if (!otpCode || !otpToken || !verifySignedOtpChallenge(email, otpCode, otpToken)) {
+        return NextResponse.json(
+          { error: "Please enter the valid 6-digit OTP sent to your email." },
+          { status: 400 }
+        );
+      }
+      otpVerified = true;
     }
 
     const reservedAdminEmail = process.env.EDUVAULT_ADMIN_EMAIL?.trim().toLowerCase();
@@ -125,7 +85,7 @@ export async function POST(request: NextRequest) {
     const user: UserProfile = {
       id: `usr-${crypto.randomUUID()}`,
       email,
-      emailVerified: false,
+      emailVerified: otpVerified,
       loginCount: 0,
       displayName: sanitizePlainText(parsed.data.displayName),
       role: "student", // Hardcoded least-privilege default; client cannot choose role

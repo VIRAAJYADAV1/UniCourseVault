@@ -4,7 +4,7 @@ import { UserProfile } from "@/types/domain";
 export const SESSION_COOKIE_NAME = "eduvault_session";
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 5; // 5 days
 
-function getSessionSecret(): string {
+export function getSessionSecret(): string {
   const configured = process.env.EDUVAULT_SESSION_SECRET;
   if (configured && configured.length >= 32) {
     return configured;
