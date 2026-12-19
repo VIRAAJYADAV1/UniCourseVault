@@ -6,6 +6,7 @@ import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { ConsentBanner } from "@/components/layout/ConsentBanner";
 import { AuroraBackground } from "@/components/ui/AuroraBackground";
+import { WaterClickRipple } from "@/components/ui/WaterClickRipple";
 import { PageTransitionWrapper, ScrollProgressBar } from "@/components/ui/ScrollMotion";
 import { getSiteUrl, organizationJsonLd } from "@/lib/seo/schema";
 import { getSystemSettings } from "@/lib/db/repository";
@@ -64,6 +65,7 @@ export default async function RootLayout({
       <body className="min-h-screen flex flex-col font-sans antialiased selection:bg-[#1D63D8]/20 selection:text-[#0A1B33] dark:selection:text-blue-200">
         <AppProvider gaMeasurementId={gaId}>
           <AuroraBackground />
+          <WaterClickRipple />
           <ScrollProgressBar />
           <a
             href="#main-content"
