@@ -11,10 +11,8 @@ import {
   Droplets,
   LayoutGrid,
   Mail,
-  Moon,
   Share2,
   Sparkles,
-  Sun,
 } from "lucide-react";
 import { useApp } from "@/components/providers/AppProvider";
 import { BrandLogo } from "@/components/ui/BrandLogo";
@@ -36,7 +34,7 @@ const FOOTER_NAV = [
 ];
 
 export function LiquidGlassFooterClient() {
-  const { theme, toggleTheme, showToast } = useApp();
+  const { showToast } = useApp();
   const router = useRouter();
 
   const footerRef = useRef<HTMLElement>(null);
@@ -422,34 +420,6 @@ export function LiquidGlassFooterClient() {
                 {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Share2 className="h-3.5 w-3.5" />}
               </button>
             </div>
-
-            {/* Fluid Dark / Light Theme Capsule */}
-            <button
-              type="button"
-              onClick={(e) => toggleTheme(e)}
-              aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
-              title={theme === "dark" ? "Light Mode" : "Dark Mode"}
-              className="group inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#0A1B33]/15 bg-white/75 p-1 shadow-inner transition-all duration-300 hover:scale-105 dark:border-[#D4AF37]/35 dark:bg-[#050D1B]/85"
-            >
-              <span
-                className={`flex h-7 w-7 items-center justify-center rounded-full transition-all duration-500 ${
-                  theme === "dark"
-                    ? "rotate-0 scale-105 bg-[#1D63D8] text-white shadow"
-                    : "-rotate-45 scale-90 text-slate-500"
-                }`}
-              >
-                <Moon className="h-3.5 w-3.5" />
-              </span>
-              <span
-                className={`flex h-7 w-7 items-center justify-center rounded-full transition-all duration-500 ${
-                  theme === "light"
-                    ? "rotate-0 scale-105 bg-[#0A1B33] text-[#F0D57A] shadow"
-                    : "rotate-45 scale-90 text-slate-400"
-                }`}
-              >
-                <Sun className="h-3.5 w-3.5" />
-              </span>
-            </button>
           </div>
 
           {/* Bottom Mode Switcher & Legal Micro-Links */}
@@ -511,17 +481,6 @@ export function LiquidGlassFooterClient() {
           <Sparkles className="h-3.5 w-3.5 text-[#E7C866]" />
           Contribute
         </Link>
-        <button
-          type="button"
-          onClick={(e) => toggleTheme(e)}
-          aria-label="Floating theme toggle"
-          title={theme === "dark" ? "Light Mode" : "Dark Mode"}
-          className="uv-morph-btn group inline-flex h-11 w-11 cursor-pointer items-center justify-center text-[#F0D57A]"
-        >
-          <span className="transition-transform duration-500 group-hover:rotate-45">
-            {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-          </span>
-        </button>
         <button
           type="button"
           onClick={scrollToTop}

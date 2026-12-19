@@ -1,7 +1,6 @@
 "use client";
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { flushSync } from "react-dom";
 import { UserProfile } from "@/types/domain";
 
 export type SafeUser = Omit<UserProfile, "passwordHash">;
@@ -32,102 +31,20 @@ export function AppProvider({
   children: React.ReactNode;
   gaMeasurementId?: string;
 }) {
-  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [theme] = useState<"light" | "dark">("dark");
   const [user, setUser] = useState<SafeUser | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
   useEffect(() => {
-    const id = requestAnimationFrame(() => {
-      const saved = localStorage.getItem("eduvault_theme");
-      const prefersDark =
-        typeof window !== "undefined" &&
-        window.matchMedia("(prefers-color-scheme: dark)").matches;
-      const initial = saved === "dark" || (!saved && prefersDark) ? "dark" : "light";
-      setTheme(initial);
-      document.documentElement.classList.toggle("dark", initial === "dark");
-    });
-    return () => cancelAnimationFrame(id);
+    document.documentElement.classList.add("dark");
+    localStorage.setItem("eduvault_theme", "dark");
   }, []);
 
-  const toggleTheme = useCallback(
-    (event?: React.MouseEvent<HTMLElement>) => {
-      const next = theme === "light" ? "dark" : "light";
-
-      const applyTheme = () => {
-        localStorage.setItem("eduvault_theme", next);
-        document.documentElement.classList.toggle("dark", next === "dark");
-        setTheme(next);
-      };
-
-      if (typeof window === "undefined" || typeof document === "undefined") {
-        applyTheme();
-        return;
-      }
-
-      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const docWithTransition = document as Document & {
-        startViewTransition?: (cb: () => void) => {
-          ready: Promise<void>;
-          finished: Promise<void>;
-        };
-      };
-
-      if (reducedMotion || typeof docWithTransition.startViewTransition !== "function") {
-        document.documentElement.classList.add("uv-theme-animating");
-        applyTheme();
-        window.setTimeout(() => {
-          document.documentElement.classList.remove("uv-theme-animating");
-        }, 620);
-        return;
-      }
-
-      let x = window.innerWidth / 2;
-      let y = window.innerHeight / 2;
-      if (event) {
-        if (event.clientX > 0 || event.clientY > 0) {
-          x = event.clientX;
-          y = event.clientY;
-        } else if (event.currentTarget) {
-          const rect = event.currentTarget.getBoundingClientRect();
-          x = rect.left + rect.width / 2;
-          y = rect.top + rect.height / 2;
-        }
-      }
-
-      const maxRadius = Math.hypot(
-        Math.max(x, window.innerWidth - x),
-        Math.max(y, window.innerHeight - y)
-      );
-
-      const transition = docWithTransition.startViewTransition(() => {
-        flushSync(() => {
-          applyTheme();
-        });
-      });
-
-      transition.ready
-        .then(() => {
-          document.documentElement.animate(
-            {
-              clipPath: [
-                `circle(0px at ${x}px ${y}px)`,
-                `circle(${maxRadius}px at ${x}px ${y}px)`,
-              ],
-            },
-            {
-              duration: 650,
-              easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-              pseudoElement: "::view-transition-new(root)",
-            }
-          );
-        })
-        .catch(() => {
-          // ignore cancelled view transition
-        });
-    },
-    [theme]
-  );
+  const toggleTheme = useCallback(() => {
+    document.documentElement.classList.add("dark");
+    localStorage.setItem("eduvault_theme", "dark");
+  }, []);
 
   const refreshUser = useCallback(async () => {
     try {

@@ -257,20 +257,17 @@ export function AuroraBackground() {
       rippleIndex = (rippleIndex + 1) % 6;
     };
 
-    let darkFactor = document.documentElement.classList.contains("dark") ? 1 : 0;
     let rafId = 0;
 
     const render = (now: number) => {
       const t = reducedMotion ? 0 : (now - startTime) * 0.001;
-      const targetDark = document.documentElement.classList.contains("dark") ? 1 : 0;
-      darkFactor += (targetDark - darkFactor) * 0.1;
 
       currentPointer[0] += (targetPointer[0] - currentPointer[0]) * 0.08;
       currentPointer[1] += (targetPointer[1] - currentPointer[1]) * 0.08;
 
       gl.uniform2f(uResolution, canvas.width, canvas.height);
       gl.uniform1f(uTime, t);
-      gl.uniform1f(uDark, darkFactor);
+      gl.uniform1f(uDark, 1.0);
       gl.uniform2f(uPointer, currentPointer[0], currentPointer[1]);
       gl.uniform4fv(uRipples, rippleData);
 

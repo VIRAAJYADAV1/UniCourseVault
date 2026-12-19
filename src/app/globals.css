@@ -23,18 +23,18 @@
 }
 
 :root {
-  --bg-page: #e6ecf5;
-  --bg-surface: rgba(255, 255, 255, 0.62);
-  --bg-subtle: rgba(237, 242, 249, 0.65);
-  --text-primary: #0a1b33;
-  --text-secondary: #475569;
-  --border-subtle: rgba(255, 255, 255, 0.72);
-  --navy-primary: #0a1b33;
-  --navy-surface: #102a52;
-  --blue-secondary: #1d63d8;
-  --gold-accent: #d4af37;
-  --gold-soft: #e7c866;
-  --emerald-accent: #059669;
+  --bg-page: #050d1a;
+  --bg-surface: rgba(10, 23, 43, 0.56);
+  --bg-subtle: rgba(17, 34, 61, 0.55);
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --border-subtle: rgba(212, 175, 55, 0.22);
+  --navy-primary: #0e2444;
+  --navy-surface: #13315c;
+  --blue-secondary: #3b82f6;
+  --gold-accent: #e0bd53;
+  --gold-soft: #f0d57a;
+  --emerald-accent: #10b981;
 }
 
 .dark {

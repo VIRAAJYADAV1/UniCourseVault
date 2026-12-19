@@ -55,14 +55,14 @@ export default async function RootLayout({
     process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || settings?.gaMeasurementId || "";
 
   return (
-    <html lang="en" className={inter.variable} suppressHydrationWarning>
+    <html lang="en" className={`${inter.variable} dark`} suppressHydrationWarning>
       <head>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd()) }}
         />
       </head>
-      <body className="min-h-screen flex flex-col font-sans antialiased selection:bg-[#1D63D8]/20 selection:text-[#0A1B33] dark:selection:text-blue-200">
+      <body className="min-h-screen flex flex-col bg-[#050D1A] text-slate-100 font-sans antialiased selection:bg-[#1D63D8]/30 selection:text-blue-200">
         <AppProvider gaMeasurementId={gaId}>
           <AuroraBackground />
           <WaterClickRipple />
