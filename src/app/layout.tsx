@@ -8,7 +8,7 @@ import { ConsentBanner } from "@/components/layout/ConsentBanner";
 import { AuroraBackground } from "@/components/ui/AuroraBackground";
 import { WaterClickRipple } from "@/components/ui/WaterClickRipple";
 import { PageTransitionWrapper, ScrollProgressBar } from "@/components/ui/ScrollMotion";
-import { getSiteUrl, organizationJsonLd } from "@/lib/seo/schema";
+import { getSiteUrl, organizationJsonLd, websiteJsonLd } from "@/lib/seo/schema";
 import { getSystemSettings } from "@/lib/db/repository";
 
 const inter = Inter({
@@ -31,7 +31,33 @@ export async function generateMetadata(): Promise<Metadata> {
       template: "%s | UniCourseVault",
     },
     description:
-      "India's open educational resource discovery network organizing verified study notes, syllabi, previous year papers, and OER across universities, courses, and semesters.",
+      "UniCourseVault — India's open educational resource discovery network organizing verified study notes, syllabi, previous year papers, and OER across universities, courses, and semesters.",
+    applicationName: "UniCourseVault",
+    keywords: [
+      "UniCourseVault",
+      "Indian university study notes",
+      "BCA notes AKTU IGNOU",
+      "B.Tech VTU AKTU notes",
+      "previous year question papers India",
+      "official university syllabus",
+      "MCA BCom MBA notes",
+      "ITI Bharat Skills",
+      "NPTEL SWAYAM eGyanKosh OER",
+    ],
+    authors: [{ name: "UniCourseVault" }],
+    creator: "UniCourseVault",
+    publisher: "UniCourseVault",
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+        "max-video-preview": -1,
+      },
+    },
     verification: verification ? { google: verification } : undefined,
     openGraph: {
       type: "website",
@@ -40,6 +66,13 @@ export async function generateMetadata(): Promise<Metadata> {
       title: "UniCourseVault — One Platform. Every Learning Resource.",
       description:
         "Discover verified notes, official syllabi, question banks, and open educational resources across Indian universities and technical institutes.",
+      images: ["/images/unicoursevault-logo-v2.jpg"],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: "UniCourseVault — One Platform. Every Learning Resource.",
+      description:
+        "Verified study notes, university syllabi, PYQs, and open educational resources across India.",
       images: ["/images/unicoursevault-logo-v2.jpg"],
     },
   };
@@ -59,7 +92,9 @@ export default async function RootLayout({
       <head>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd()) }}
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify([organizationJsonLd(), websiteJsonLd()]),
+          }}
         />
       </head>
       <body className="min-h-screen flex flex-col bg-[#050D1A] text-slate-100 font-sans antialiased selection:bg-[#1D63D8]/30 selection:text-blue-200">

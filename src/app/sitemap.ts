@@ -6,8 +6,10 @@ import {
   Category,
   Course,
   Resource,
+  Specialization,
   Subject,
   SyllabusVersion,
+  Unit,
   University,
 } from "@/types/domain";
 
@@ -45,18 +47,29 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: p === "" ? 1.0 : 0.7,
   }));
 
-  const [categories, courses, universities, syllabusVersions, subjects, resources] =
-    await Promise.all([
-      listCollection<Category>(COLLECTIONS.CATEGORIES),
-      listCollection<Course>(COLLECTIONS.COURSES),
-      listCollection<University>(COLLECTIONS.UNIVERSITIES),
-      listCollection<SyllabusVersion>(COLLECTIONS.SYLLABUS_VERSIONS),
-      listCollection<Subject>(COLLECTIONS.SUBJECTS),
-      listCollection<Resource>(COLLECTIONS.RESOURCES),
-    ]);
+  const [
+    categories,
+    courses,
+    specializations,
+    universities,
+    syllabusVersions,
+    subjects,
+    units,
+    resources,
+  ] = await Promise.all([
+    listCollection<Category>(COLLECTIONS.CATEGORIES),
+    listCollection<Course>(COLLECTIONS.COURSES),
+    listCollection<Specialization>(COLLECTIONS.SPECIALIZATIONS),
+    listCollection<University>(COLLECTIONS.UNIVERSITIES),
+    listCollection<SyllabusVersion>(COLLECTIONS.SYLLABUS_VERSIONS),
+    listCollection<Subject>(COLLECTIONS.SUBJECTS),
+    listCollection<Unit>(COLLECTIONS.UNITS),
+    listCollection<Resource>(COLLECTIONS.RESOURCES),
+  ]);
 
   const courseMap = new Map(courses.map((c) => [c.id, c]));
   const uniMap = new Map(universities.map((u) => [u.id, u]));
+  const subjectMap = new Map(subjects.map((s) => [s.id, s]));
 
   for (const cat of categories.filter((c) => c.isActive)) {
     entries.push({
@@ -109,6 +122,34 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         changeFrequency: "weekly",
         priority: 0.8,
       });
+    }
+  }
+
+  for (const spec of specializations.filter((s) => s.isActive)) {
+    const course = courseMap.get(spec.courseId);
+    if (course) {
+      entries.push({
+        url: `${siteUrl}/courses/${course.slug}/specializations/${spec.slug}`,
+        lastModified: new Date(spec.updatedAt),
+        changeFrequency: "weekly",
+        priority: 0.75,
+      });
+    }
+  }
+
+  for (const unit of units) {
+    const subj = subjectMap.get(unit.subjectId);
+    if (subj) {
+      const course = courseMap.get(subj.courseId);
+      const uni = uniMap.get(subj.universityId);
+      if (course && uni) {
+        entries.push({
+          url: `${siteUrl}/courses/${course.slug}/${uni.slug}/${subj.termSlug}/${subj.slug}/${unit.slug}`,
+          lastModified: new Date(unit.updatedAt),
+          changeFrequency: "weekly",
+          priority: 0.75,
+        });
+      }
     }
   }
 

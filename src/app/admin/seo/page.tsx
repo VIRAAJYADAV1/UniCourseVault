@@ -35,7 +35,17 @@ export default async function AdminSeoPage() {
               <Link href="/robots.txt" className="text-blue-600 underline">
                 /robots.txt
               </Link>{" "}
-              (Disallows /admin, /dashboard, /api, /submit)
+              (Allows Google, Bing, ChatGPT, Perplexity, Claude &amp; Gemini; disallows /admin, /dashboard, /api, /submit)
+            </li>
+            <li>
+              AI Chatbot Index:{" "}
+              <Link href="/llms.txt" className="text-blue-600 underline">
+                /llms.txt
+              </Link>{" "}
+              &amp;{" "}
+              <Link href="/llms-full.txt" className="text-blue-600 underline">
+                /llms-full.txt
+              </Link>
             </li>
             <li>
               Indexable Resources: <strong>{stats.totalApprovedResources}</strong> verified pages
@@ -62,7 +72,7 @@ export default async function AdminSeoPage() {
                   "Not configured"}
               </strong>
             </li>
-            <li>Schema.org JSON-LD active: EducationalOrganization, BreadcrumbList, Course, LearningResource</li>
+            <li>Schema.org JSON-LD active: EducationalOrganization, WebSite (SearchAction), BreadcrumbList, Course, LearningResource</li>
           </ul>
           <Link
             href="/admin/settings"

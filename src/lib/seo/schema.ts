@@ -44,14 +44,46 @@ export function organizationJsonLd() {
   return {
     "@context": "https://schema.org",
     "@type": "EducationalOrganization",
+    "@id": `${siteUrl}/#organization`,
     name: "UniCourseVault",
-    alternateName: "UniCourseVault India",
+    alternateName: ["UniCourseVault India", "UniCourse Vault"],
     description: "One Platform. Every Learning Resource. India-wide educational resource discovery network.",
     url: siteUrl,
+    email: "unicoursevault@zohomail.in",
     logo: `${siteUrl}/images/unicoursevault-logo-v2.jpg`,
+    sameAs: [
+      "https://github.com/ayushkumarmall48-svg",
+      "https://www.linkedin.com/in/ayush-mall-42b009428",
+      "https://x.com/VIRAAJYADA04",
+      "https://t.me/Unicoursevult_bot",
+    ],
     areaServed: {
       "@type": "Country",
       name: "India",
+    },
+  };
+}
+
+export function websiteJsonLd() {
+  const siteUrl = getSiteUrl();
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": `${siteUrl}/#website`,
+    name: "UniCourseVault",
+    alternateName: ["UniCourseVault India", "UniCourse Vault"],
+    url: siteUrl,
+    inLanguage: "en-IN",
+    publisher: {
+      "@id": `${siteUrl}/#organization`,
+    },
+    potentialAction: {
+      "@type": "SearchAction",
+      target: {
+        "@type": "EntryPoint",
+        urlTemplate: `${siteUrl}/search?q={search_term_string}`,
+      },
+      "query-input": "required name=search_term_string",
     },
   };
 }
