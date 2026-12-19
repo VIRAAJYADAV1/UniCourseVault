@@ -41,8 +41,6 @@ UniCourseVault is a production-ready educational resource discovery and curation
    ```bash
    npm run dev
    ```
-   Open [http://localhost:3000](http://localhost:3000).
-
 ---
 
 ## Admin Account Setup (No Default Public Admin)
