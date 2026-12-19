@@ -127,29 +127,29 @@ body {
 }
 
 .uv-page-enter {
-  animation: uvPageEnter 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: uvPageEnter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .uv-reveal {
   opacity: 0;
-  transform: translate3d(0, 22px, 0) scale(0.99);
+  transform: translate3d(0, 12px, 0);
   transition:
-    opacity 620ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
   will-change: opacity, transform;
 }
 
 .uv-reveal.uv-reveal-visible {
   opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
+  transform: translate3d(0, 0, 0);
   will-change: auto;
 }
 
 .uv-card-hover {
   transition:
-    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 260ms ease;
+    transform 170ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 170ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 170ms ease;
 }
 
 .uv-card-hover:hover {
@@ -317,21 +317,31 @@ body {
 }
 
 .uv-liquid-pill {
-  background: rgba(6, 18, 38, 0.62);
-  backdrop-filter: blur(16px) saturate(135%);
-  -webkit-backdrop-filter: blur(16px) saturate(135%);
+  background: rgba(6, 18, 38, 0.64);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border: 1px solid rgba(147, 197, 253, 0.28);
   box-shadow:
-    0 12px 30px -14px rgba(0, 0, 0, 0.68),
+    0 12px 26px -14px rgba(0, 0, 0, 0.65),
     inset 0 1px 1px rgba(186, 230, 253, 0.22);
 }
 
 .dark .uv-liquid-pill {
-  background: rgba(6, 18, 38, 0.62);
+  background: rgba(6, 18, 38, 0.64);
   border: 1px solid rgba(147, 197, 253, 0.28);
   box-shadow:
-    0 12px 30px -14px rgba(0, 0, 0, 0.68),
+    0 12px 26px -14px rgba(0, 0, 0, 0.65),
     inset 0 1px 1px rgba(186, 230, 253, 0.22);
+}
+
+/* On mobile/touch devices, skip expensive multi-card backdrop-filter re-blur so scrolling stays 60fps */
+@media (max-width: 767px), (pointer: coarse) {
+  .uv-liquid-pill,
+  .dark .uv-liquid-pill {
+    background: rgba(6, 18, 38, 0.78);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
 }
 
 .uv-glass-wordmark {

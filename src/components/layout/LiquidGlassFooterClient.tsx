@@ -159,24 +159,6 @@ export function LiquidGlassFooterClient() {
         ref={footerRef}
         className="uv-dot-grid-footer relative overflow-hidden border-t border-[#0A1B33]/15 text-[#0A1B33] dark:border-[#D4AF37]/25 dark:text-slate-100"
       >
-        {/* SVG Gooey Filter for Merging Liquid Pools */}
-        <svg className="sr-only" aria-hidden="true">
-          <defs>
-            <filter id="uv-liquid-goo">
-              <feGaussianBlur in="SourceGraphic" stdDeviation="16" result="blur" />
-              <feColorMatrix
-                in="blur"
-                mode="matrix"
-                values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"
-                result="goo"
-              />
-              <feComposite in="SourceGraphic" in2="goo" operator="atop" />
-            </filter>
-          </defs>
-        </svg>
-
-        {/* Subtle Clear Water Reflection Layer (bubbles removed) */}
-
         <div className="relative mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
           {/* Top Frosted Status Pills Row */}
           <div className="flex flex-wrap items-center justify-between gap-3">
