@@ -1,0 +1,87 @@
+import type { Metadata } from "next";
+import { Inter } from "next/font/google";
+import "./globals.css";
+import { AppProvider } from "@/components/providers/AppProvider";
+import { SiteHeader } from "@/components/layout/SiteHeader";
+import { SiteFooter } from "@/components/layout/SiteFooter";
+import { ConsentBanner } from "@/components/layout/ConsentBanner";
+import { AuroraBackground } from "@/components/ui/AuroraBackground";
+import { PageTransitionWrapper, ScrollProgressBar } from "@/components/ui/ScrollMotion";
+import { getSiteUrl, organizationJsonLd } from "@/lib/seo/schema";
+import { getSystemSettings } from "@/lib/db/repository";
+
+const inter = Inter({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-inter",
+});
+
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSystemSettings().catch(() => null);
+  const verification =
+    process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ||
+    settings?.googleSiteVerificationCode ||
+    undefined;
+
+  return {
+    metadataBase: new URL(getSiteUrl()),
+    title: {
+      default: "UniCourseVault — One Platform. Every Learning Resource.",
+      template: "%s | UniCourseVault",
+    },
+    description:
+      "India's open educational resource discovery network organizing verified study notes, syllabi, previous year papers, and OER across universities, courses, and semesters.",
+    verification: verification ? { google: verification } : undefined,
+    openGraph: {
+      type: "website",
+      locale: "en_IN",
+      siteName: "UniCourseVault",
+      title: "UniCourseVault — One Platform. Every Learning Resource.",
+      description:
+        "Discover verified notes, official syllabi, question banks, and open educational resources across Indian universities and technical institutes.",
+      images: ["/images/unicoursevault-logo-v2.jpg"],
+    },
+  };
+}
+
+export default async function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  const settings = await getSystemSettings().catch(() => null);
+  const gaId =
+    process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || settings?.gaMeasurementId || "";
+
+  return (
+    <html lang="en" className={inter.variable} suppressHydrationWarning>
+      <head>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd()) }}
+        />
+      </head>
+      <body className="min-h-screen flex flex-col font-sans antialiased selection:bg-[#1D63D8]/20 selection:text-[#0A1B33] dark:selection:text-blue-200">
+        <AppProvider gaMeasurementId={gaId}>
+          <AuroraBackground />
+          <ScrollProgressBar />
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-[#0A1B33] focus:px-4 focus:py-2 focus:text-white"
+          >
+            Skip to main content
+          </a>
+          <SiteHeader />
+          <main id="main-content" className="relative z-10 flex-1">
+            <PageTransitionWrapper>{children}</PageTransitionWrapper>
+          </main>
+          <SiteFooter />
+          <ConsentBanner
+            enabled={settings?.enableAnalyticsConsentBanner ?? true}
+            gaMeasurementId={gaId}
+          />
+        </AppProvider>
+      </body>
+    </html>
+  );
+}

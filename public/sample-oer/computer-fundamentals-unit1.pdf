@@ -1,0 +1,40 @@
+%PDF-1.4
+1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
+2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj
+3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj
+4 0 obj << /Length 676 >> stream
+BT
+/F1 18 Tf
+50 740 Td
+(UniCourseVault Open Educational Resource - CC BY-SA 4.0) Tj
+/F1 13 Tf
+0 -32 Td
+(BCA Semester 1: Computer Fundamentals & Number Systems) Tj
+/F1 11 Tf
+0 -28 Td
+(Unit 1: Introduction to Digital Computers & Radix Conversions) Tj
+0 -22 Td
+(1. Von Neumann Architecture: Input, CPU [ALU + CU], Memory, Output.) Tj
+0 -18 Td
+(2. Positional Number Systems: Binary (base 2), Octal (base 8), Decimal (10), Hex (16).) Tj
+0 -18 Td
+(3. Example: Decimal 25 = Binary 11001 = Octal 31 = Hexadecimal 19.) Tj
+0 -18 Td
+(4. Two's Complement: Invert all bits of N-bit binary number and add 1.) Tj
+0 -18 Td
+(5. Memory Hierarchy: Registers > L1/L2 Cache > RAM > SSD/HDD.) Tj
+ET
+endstream endobj
+5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000968 00000 n 
+trailer << /Size 6 /Root 1 0 R >>
+startxref
+1038
+%%EOF

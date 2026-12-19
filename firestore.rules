@@ -1,0 +1,183 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function userRole() {
+      return isAuthenticated() && request.auth.token.role != null
+        ? request.auth.token.role
+        : 'student';
+    }
+
+    function isSuperAdmin() {
+      return userRole() == 'super_admin';
+    }
+
+    function isAdmin() {
+      return userRole() in ['super_admin', 'admin'];
+    }
+
+    function isModerator() {
+      return userRole() in ['super_admin', 'admin', 'moderator'];
+    }
+
+    function isUniversityManager() {
+      return userRole() in ['super_admin', 'admin', 'university_manager'];
+    }
+
+    // Public Taxonomy Collections
+    match /categories/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /courses/{id} {
+      allow read: if true;
+      allow write: if isUniversityManager();
+    }
+
+    match /specializations/{id} {
+      allow read: if true;
+      allow write: if isUniversityManager();
+    }
+
+    match /institutions/{id} {
+      allow read: if true;
+      allow write: if isUniversityManager();
+    }
+
+    match /universities/{id} {
+      allow read: if true;
+      allow write: if isUniversityManager();
+    }
+
+    match /academic_sessions/{id} {
+      allow read: if true;
+      allow write: if isUniversityManager();
+    }
+
+    match /syllabus_versions/{id} {
+      allow read: if true;
+      allow write: if isUniversityManager();
+    }
+
+    match /subjects/{id} {
+      allow read: if true;
+      allow write: if isUniversityManager();
+    }
+
+    match /units/{id} {
+      allow read: if true;
+      allow write: if isUniversityManager();
+    }
+
+    match /topics/{id} {
+      allow read: if true;
+      allow write: if isUniversityManager();
+    }
+
+    // Approved Resources are publicly readable; unapproved resources require moderation rights
+    match /resources/{id} {
+      allow read: if resource.data.status == 'approved' || isModerator() ||
+        (isAuthenticated() && resource.data.contributorId == request.auth.uid);
+      allow create, update, delete: if isModerator();
+    }
+
+    // Source Registry (Admin/Moderator only)
+    match /source_registry/{id} {
+      allow read, write: if isModerator();
+    }
+
+    // Public contributor profiles
+    match /contributors/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // User Profiles — strict protection against role/privilege escalation
+    match /user_profiles/{userId} {
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      allow create: if isAuthenticated() && request.auth.uid == userId &&
+        request.resource.data.role == 'student' &&
+        request.resource.data.isDisabled == false;
+      allow update: if isAdmin() || (
+        isAuthenticated() &&
+        request.auth.uid == userId &&
+        request.resource.data.role == resource.data.role &&
+        request.resource.data.isDisabled == resource.data.isDisabled &&
+        request.resource.data.id == resource.data.id
+      );
+      allow delete: if isSuperAdmin();
+    }
+
+    // Community Submissions — students cannot publish or self-approve
+    match /submissions/{id} {
+      allow read: if isModerator() ||
+        (isAuthenticated() && resource.data.submittedByUserId == request.auth.uid);
+      allow create: if isAuthenticated() &&
+        request.resource.data.submittedByUserId == request.auth.uid &&
+        request.resource.data.status == 'pending' &&
+        request.resource.data.ownershipOrPermissionConfirmed == true;
+      allow update, delete: if isModerator();
+    }
+
+    match /moderation_queue/{id} {
+      allow read, write: if isModerator();
+    }
+
+    match /reports/{id} {
+      allow create: if request.resource.data.status == 'open';
+      allow read, update, delete: if isModerator();
+    }
+
+    match /reviews/{id} {
+      allow read: if true;
+      allow create: if isAuthenticated() &&
+        request.resource.data.userId == request.auth.uid &&
+        request.resource.data.rating >= 1 &&
+        request.resource.data.rating <= 5;
+      allow update, delete: if isModerator() ||
+        (isAuthenticated() && resource.data.userId == request.auth.uid);
+    }
+
+    match /bookmarks/{id} {
+      allow read, delete: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
+    }
+
+    match /notifications/{id} {
+      allow read, update: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow create, delete: if isAdmin();
+    }
+
+    // Audit Logs & Settings — server-only writes for audit integrity
+    match /audit_logs/{id} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    match /system_settings/{id} {
+      allow read: if isAdmin();
+      allow write: if isSuperAdmin();
+    }
+
+    match /contact_messages/{id} {
+      allow create: if true;
+      allow read, update, delete: if isAdmin();
+    }
+
+    match /user_activity/{id} {
+      allow read: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    match /search_queries/{id} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+  }
+}

@@ -1,0 +1,41 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isModerator() {
+      return isAuthenticated() &&
+        request.auth.token.role in ['super_admin', 'admin', 'moderator'];
+    }
+
+    function isPermittedFile() {
+      return request.resource.size > 0 &&
+        request.resource.size <= 25 * 1024 * 1024 &&
+        request.resource.contentType.matches(
+          'application/pdf|text/plain|text/markdown|image/png|image/jpeg|application/vnd\\.openxmlformats-officedocument\\.(wordprocessingml\\.document|presentationml\\.presentation)'
+        );
+    }
+
+    // Approved public resources stored under controlled path
+    match /approved-resources/{allPaths=**} {
+      allow read: if true;
+      allow write: if isModerator() && isPermittedFile();
+    }
+
+    // Pending contributor uploads — isolated per userId and never publicly exposed until approved
+    match /submissions/{userId}/{fileName} {
+      allow read: if (isAuthenticated() && request.auth.uid == userId) || isModerator();
+      allow write: if isAuthenticated() &&
+        request.auth.uid == userId &&
+        isPermittedFile();
+    }
+
+    // Deny everything else by default
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
