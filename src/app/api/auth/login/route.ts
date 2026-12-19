@@ -32,7 +32,7 @@ export async function POST(request: NextRequest) {
 
     // Firebase Client ID Token session exchange when Firestore driver is active
     if (typeof body?.idToken === "string" && shouldUseFirestoreDriver()) {
-      const auth = getAdminAuth();
+      const auth = await getAdminAuth();
       if (!auth) {
         return NextResponse.json({ error: "Firebase Auth not configured." }, { status: 500 });
       }

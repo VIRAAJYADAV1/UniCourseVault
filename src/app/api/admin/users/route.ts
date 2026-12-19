@@ -69,7 +69,7 @@ export async function PATCH(request: NextRequest) {
     await upsertDoc(COLLECTIONS.USER_PROFILES, updatedUser);
 
     if (shouldUseFirestoreDriver()) {
-      const fbAuth = getAdminAuth();
+      const fbAuth = await getAdminAuth();
       if (fbAuth) {
         await fbAuth.setCustomUserClaims(updatedUser.id, { role: updatedUser.role });
         await fbAuth.updateUser(updatedUser.id, { disabled: updatedUser.isDisabled });

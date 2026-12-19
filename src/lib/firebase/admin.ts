@@ -1,7 +1,7 @@
-import { cert, getApps, initializeApp, App } from "firebase-admin/app";
-import { getAuth, Auth } from "firebase-admin/auth";
-import { getFirestore, Firestore } from "firebase-admin/firestore";
-import { getStorage, Storage } from "firebase-admin/storage";
+import type { App } from "firebase-admin/app";
+import type { Auth } from "firebase-admin/auth";
+import type { Firestore } from "firebase-admin/firestore";
+import type { Storage } from "firebase-admin/storage";
 
 export function isFirebaseAdminConfigured(): boolean {
   const hasEmulator = Boolean(process.env.FIRESTORE_EMULATOR_HOST);
@@ -17,16 +17,21 @@ export function shouldUseFirestoreDriver(): boolean {
   return process.env.EDUVAULT_STORAGE_DRIVER === "firestore" && isFirebaseAdminConfigured();
 }
 
-function getAdminApp(): App | null {
+async function getAdminApp(): Promise<App | null> {
   if (!isFirebaseAdminConfigured()) return null;
+  const { cert, getApps, initializeApp } = await import("firebase-admin/app");
   if (getApps().length > 0) {
     return getApps()[0]!;
   }
 
   if (process.env.FIRESTORE_EMULATOR_HOST) {
     return initializeApp({
-      projectId: process.env.FIREBASE_PROJECT_ID || process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "eduvault-local",
-      storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || "eduvault-local.appspot.com",
+      projectId:
+        process.env.FIREBASE_PROJECT_ID ||
+        process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID ||
+        "eduvault-local",
+      storageBucket:
+        process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || "eduvault-local.appspot.com",
     });
   }
 
@@ -41,17 +46,23 @@ function getAdminApp(): App | null {
   });
 }
 
-export function getAdminAuth(): Auth | null {
-  const app = getAdminApp();
-  return app ? getAuth(app) : null;
+export async function getAdminAuth(): Promise<Auth | null> {
+  const app = await getAdminApp();
+  if (!app) return null;
+  const { getAuth } = await import("firebase-admin/auth");
+  return getAuth(app);
 }
 
-export function getAdminFirestore(): Firestore | null {
-  const app = getAdminApp();
-  return app ? getFirestore(app) : null;
+export async function getAdminFirestore(): Promise<Firestore | null> {
+  const app = await getAdminApp();
+  if (!app) return null;
+  const { getFirestore } = await import("firebase-admin/firestore");
+  return getFirestore(app);
 }
 
-export function getAdminStorage(): Storage | null {
-  const app = getAdminApp();
-  return app ? getStorage(app) : null;
+export async function getAdminStorage(): Promise<Storage | null> {
+  const app = await getAdminApp();
+  if (!app) return null;
+  const { getStorage } = await import("firebase-admin/storage");
+  return getStorage(app);
 }

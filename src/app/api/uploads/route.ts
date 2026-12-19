@@ -58,7 +58,7 @@ export async function POST(request: NextRequest) {
     const relativePath = `${auth.user.id}/${objectName}`;
 
     if (shouldUseFirestoreDriver()) {
-      const storage = getAdminStorage();
+      const storage = await getAdminStorage();
       if (storage) {
         const bucket = storage.bucket();
         const remotePath = `submissions/${relativePath}`;

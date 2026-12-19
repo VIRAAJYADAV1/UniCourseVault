@@ -28,7 +28,7 @@ async function main() {
   });
 
   if (shouldUseFirestoreDriver()) {
-    const auth = getAdminAuth();
+    const auth = await getAdminAuth();
     if (auth) {
       await auth.setCustomUserClaims(user.id, { role: "super_admin" });
     }

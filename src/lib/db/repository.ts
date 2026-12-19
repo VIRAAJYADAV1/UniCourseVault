@@ -1,4 +1,5 @@
 import fs from "fs";
+import os from "os";
 import path from "path";
 import crypto from "crypto";
 import { CollectionName, COLLECTIONS } from "./collections";
@@ -52,6 +53,9 @@ function getLocalDataFilePath(): string {
   if (process.env.EDUVAULT_DATA_FILE) {
     return path.resolve(process.env.EDUVAULT_DATA_FILE);
   }
+  if (process.env.VERCEL) {
+    return path.join(os.tmpdir(), "eduvault", "eduvault.json");
+  }
   return path.resolve(process.cwd(), ".data", "eduvault.json");
 }
 
@@ -94,7 +98,12 @@ function readLocalStore(): DataStore {
   const filePath = getLocalDataFilePath();
   if (!fs.existsSync(filePath)) {
     const initial = buildInitialStore();
-    writeLocalStore(initial);
+    try {
+      writeLocalStore(initial);
+    } catch {
+      cachedStore = initial;
+      cachedFilePath = filePath;
+    }
     return initial;
   }
   try {
@@ -139,7 +148,7 @@ function writeLocalStore(store: DataStore): void {
 
 export async function listCollection<T>(collectionName: CollectionName): Promise<T[]> {
   if (shouldUseFirestoreDriver()) {
-    const db = getAdminFirestore()!;
+    const db = (await getAdminFirestore())!;
     const snap = await db.collection(collectionName).get();
     return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as T);
   }
@@ -150,7 +159,7 @@ export async function listCollection<T>(collectionName: CollectionName): Promise
 export async function getById<T>(collectionName: CollectionName, id: string): Promise<T | null> {
   if (!id) return null;
   if (shouldUseFirestoreDriver()) {
-    const db = getAdminFirestore()!;
+    const db = (await getAdminFirestore())!;
     const doc = await db.collection(collectionName).doc(id).get();
     return doc.exists ? ({ id: doc.id, ...doc.data() } as T) : null;
   }
@@ -165,7 +174,7 @@ export async function getBySlug<T extends { slug: string }>(
 ): Promise<T | null> {
   if (!slug) return null;
   if (shouldUseFirestoreDriver()) {
-    const db = getAdminFirestore()!;
+    const db = (await getAdminFirestore())!;
     const snap = await db.collection(collectionName).where("slug", "==", slug).limit(1).get();
     if (snap.empty) return null;
     const doc = snap.docs[0]!;
@@ -180,7 +189,7 @@ export async function upsertDoc<T extends { id: string }>(
   docData: T
 ): Promise<T> {
   if (shouldUseFirestoreDriver()) {
-    const db = getAdminFirestore()!;
+    const db = (await getAdminFirestore())!;
     await db.collection(collectionName).doc(docData.id).set(docData, { merge: true });
     return docData;
   }
@@ -195,7 +204,7 @@ export async function upsertDoc<T extends { id: string }>(
 
 export async function deleteDoc(collectionName: CollectionName, id: string): Promise<boolean> {
   if (shouldUseFirestoreDriver()) {
-    const db = getAdminFirestore()!;
+    const db = (await getAdminFirestore())!;
     await db.collection(collectionName).doc(id).delete();
     return true;
   }
@@ -211,7 +220,7 @@ export async function deleteDoc(collectionName: CollectionName, id: string): Pro
 export async function getUserByEmail(email: string): Promise<UserProfile | null> {
   const normalized = email.trim().toLowerCase();
   if (shouldUseFirestoreDriver()) {
-    const db = getAdminFirestore()!;
+    const db = (await getAdminFirestore())!;
     const snap = await db
       .collection(COLLECTIONS.USER_PROFILES)
       .where("email", "==", normalized)

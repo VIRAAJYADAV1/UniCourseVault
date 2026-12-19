@@ -13,7 +13,7 @@ export async function getCurrentUserFromCookies(): Promise<UserProfile | null> {
   if (!token) return null;
 
   if (shouldUseFirestoreDriver()) {
-    const auth = getAdminAuth();
+    const auth = await getAdminAuth();
     if (!auth) return null;
     try {
       const decoded = await auth.verifySessionCookie(token, true);
@@ -57,7 +57,7 @@ export async function getCurrentUserFromRequest(request: NextRequest): Promise<U
   const authHeader = request.headers.get("authorization");
   if (authHeader?.startsWith("Bearer ") && shouldUseFirestoreDriver()) {
     const idToken = authHeader.slice(7).trim();
-    const auth = getAdminAuth();
+    const auth = await getAdminAuth();
     if (auth && idToken) {
       try {
         const decoded = await auth.verifyIdToken(idToken, true);
