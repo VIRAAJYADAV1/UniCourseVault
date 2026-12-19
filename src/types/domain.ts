@@ -387,6 +387,16 @@ export interface ResourceReview {
   updatedAt: string;
 }
 
+export interface PlatformReview {
+  id: string;
+  reviewerName: string;
+  courseOrStream: string;
+  rating: number;
+  comment: string;
+  isFeatured?: boolean;
+  createdAt: string;
+}
+
 export interface Bookmark {
   id: string;
   userId: string;

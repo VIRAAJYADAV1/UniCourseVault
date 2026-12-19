@@ -448,6 +448,26 @@ body {
   transform: translate3d(4px, 0, 0);
 }
 
+@keyframes uvReviewsMarquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.uv-marquee-track {
+  animation: uvReviewsMarquee 38s linear infinite;
+  will-change: transform;
+}
+
+.uv-marquee-wrap:hover .uv-marquee-track,
+.uv-marquee-wrap:focus-within .uv-marquee-track,
+.uv-marquee-wrap.uv-marquee-paused .uv-marquee-track {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -455,7 +475,8 @@ body {
   .uv-page-enter,
   .uv-pool-a,
   .uv-pool-b,
-  .uv-liquid-pill {
+  .uv-liquid-pill,
+  .uv-marquee-track {
     animation: none;
   }
   .uv-reveal {

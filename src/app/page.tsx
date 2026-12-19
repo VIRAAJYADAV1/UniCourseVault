@@ -12,10 +12,16 @@ import {
   Upload,
 } from "lucide-react";
 import { COLLECTIONS } from "@/lib/db/collections";
-import { getPlatformStats, getPopularSearches, listCollection } from "@/lib/db/repository";
+import {
+  getPlatformReviews,
+  getPlatformStats,
+  getPopularSearches,
+  listCollection,
+} from "@/lib/db/repository";
 import { getEnrichedApprovedResources } from "@/lib/search/search-engine";
 import { buildCanonicalMetadata } from "@/lib/seo/schema";
 import { CategoryResourcesSection } from "@/components/home/CategoryResourcesSection";
+import { ReviewsMarqueeSection } from "@/components/home/ReviewsMarqueeSection";
 import { ScrollReveal } from "@/components/ui/ScrollMotion";
 import { Category, Course, University } from "@/types/domain";
 
@@ -29,7 +35,7 @@ export const metadata = buildCanonicalMetadata({
 });
 
 export default async function HomePage() {
-  const [stats, categories, courses, universities, resources, popularSearches] =
+  const [stats, categories, courses, universities, resources, popularSearches, platformReviews] =
     await Promise.all([
       getPlatformStats(),
       listCollection<Category>(COLLECTIONS.CATEGORIES),
@@ -37,6 +43,7 @@ export default async function HomePage() {
       listCollection<University>(COLLECTIONS.UNIVERSITIES),
       getEnrichedApprovedResources(),
       getPopularSearches(5),
+      getPlatformReviews(),
     ]);
 
   const activeCategories = categories
@@ -370,6 +377,8 @@ export default async function HomePage() {
           </div>
         </ScrollReveal>
       </section>
+
+      <ReviewsMarqueeSection initialReviews={platformReviews} />
     </div>
   );
 }

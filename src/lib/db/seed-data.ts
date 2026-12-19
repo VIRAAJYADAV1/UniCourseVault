@@ -4,6 +4,7 @@ import {
   ContributorProfile,
   Course,
   Institution,
+  PlatformReview,
   Resource,
   SourceRegistryEntry,
   Specialization,
@@ -3199,6 +3200,89 @@ export const SEED_SOURCE_REGISTRY: SourceRegistryEntry[] = [
     lastCheckedDate: "2026-12-19",
     createdAt: NOW,
     updatedAt: NOW,
+  },
+];
+
+export const SEED_PLATFORM_REVIEWS: PlatformReview[] = [
+  {
+    id: "prev-radhe",
+    reviewerName: "Radhe",
+    courseOrStream: "BCA · Computer & IT",
+    rating: 5,
+    comment:
+      "Semester-wise BCA notes, DSA guides, and previous year question papers all organized cleanly in one place.",
+    isFeatured: true,
+    createdAt: "2026-12-19T12:00:00.000Z",
+  },
+  {
+    id: "prev-ayush-sharma",
+    reviewerName: "Ayush Sharma",
+    courseOrStream: "B.Tech CSE · AKTU",
+    rating: 5,
+    comment:
+      "Direct NPTEL, university syllabus, and verified open study links save hours of searching during exam week.",
+    isFeatured: true,
+    createdAt: "2026-12-19T11:30:00.000Z",
+  },
+  {
+    id: "prev-priya-verma",
+    reviewerName: "Priya Verma",
+    courseOrStream: "MCA · IGNOU",
+    rating: 5,
+    comment:
+      "Clean eGyanKosh & open courseware mapping by semester makes revision super structured and fast.",
+    isFeatured: true,
+    createdAt: "2026-12-19T11:00:00.000Z",
+  },
+  {
+    id: "prev-rohit-yadav",
+    reviewerName: "Rohit Yadav",
+    courseOrStream: "ITI & Polytechnic",
+    rating: 5,
+    comment:
+      "Rare to find Bharat Skills ITI trade theory, workshop manuals, and diploma resources together in one portal.",
+    isFeatured: true,
+    createdAt: "2026-12-19T10:30:00.000Z",
+  },
+  {
+    id: "prev-ananya-nair",
+    reviewerName: "Ananya Nair",
+    courseOrStream: "B.Com (Hons.) · DU",
+    rating: 5,
+    comment:
+      "Accounting, corporate law, and economics open textbooks are well-tagged with zero broken ad traps.",
+    isFeatured: true,
+    createdAt: "2026-12-19T10:00:00.000Z",
+  },
+  {
+    id: "prev-kabir-khan",
+    reviewerName: "Kabir Khan",
+    courseOrStream: "MBA · Management",
+    rating: 5,
+    comment:
+      "Management case notes, statistics modules, and the Telegram bot search work smoothly on mobile too.",
+    isFeatured: true,
+    createdAt: "2026-12-19T09:30:00.000Z",
+  },
+  {
+    id: "prev-sneha-patel",
+    reviewerName: "Sneha Patel",
+    courseOrStream: "MBBS · Medical Sciences",
+    rating: 5,
+    comment:
+      "OpenStax anatomy and NCERT foundation references are easy to filter by unit and topic without clutter.",
+    isFeatured: true,
+    createdAt: "2026-12-19T09:00:00.000Z",
+  },
+  {
+    id: "prev-vikram-rathore",
+    reviewerName: "Vikram Rathore",
+    courseOrStream: "LLB · Law & Constitution",
+    rating: 5,
+    comment:
+      "Official constitutional acts, bare act links, and university syllabi are verified and super quick to browse.",
+    isFeatured: true,
+    createdAt: "2026-12-19T08:30:00.000Z",
   },
 ];
 

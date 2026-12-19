@@ -263,6 +263,13 @@ export const reviewSchema = z.object({
   comment: z.string().trim().min(3).max(800),
 });
 
+export const platformReviewSchema = z.object({
+  reviewerName: z.string().trim().min(2, "Name must be at least 2 characters").max(80),
+  courseOrStream: z.string().trim().min(2, "Course or stream is required").max(80),
+  rating: z.coerce.number().int().min(1).max(5).default(5),
+  comment: z.string().trim().min(8, "Please write at least 8 characters").max(400),
+});
+
 export const contactSchema = z.object({
   name: z.string().trim().min(2).max(100),
   email: z.string().trim().email(),

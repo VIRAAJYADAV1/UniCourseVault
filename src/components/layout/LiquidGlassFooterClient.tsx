@@ -432,8 +432,6 @@ export function LiquidGlassFooterClient() {
               <Link href="/copyright-policy" className="hover:underline">Copyright</Link>
               <span>·</span>
               <Link href="/report" className="hover:underline">Report Resource</Link>
-              <span>·</span>
-              <Link href="/sitemap.xml" className="hover:underline">Sitemap</Link>
             </div>
 
             <div className="uv-liquid-pill inline-flex items-center rounded-full p-1 text-[11px] font-semibold">

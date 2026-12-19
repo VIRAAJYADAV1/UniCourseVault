@@ -17,6 +17,7 @@ export const COLLECTIONS = {
   MODERATION_QUEUE: "moderation_queue",
   REPORTS: "reports",
   REVIEWS: "reviews",
+  PLATFORM_REVIEWS: "platform_reviews",
   BOOKMARKS: "bookmarks",
   AUDIT_LOGS: "audit_logs",
   NOTIFICATIONS: "notifications",

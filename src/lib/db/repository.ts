@@ -10,6 +10,7 @@ import {
   SEED_CONTRIBUTORS,
   SEED_COURSES,
   SEED_INSTITUTIONS,
+  SEED_PLATFORM_REVIEWS,
   SEED_RESOURCES,
   SEED_SOURCE_REGISTRY,
   SEED_SPECIALIZATIONS,
@@ -29,6 +30,7 @@ import {
   Course,
   ModerationQueueItem,
   Notification,
+  PlatformReview,
   Resource,
   ResourceReport,
   ResourceReview,
@@ -84,6 +86,7 @@ function buildInitialStore(): DataStore {
   insertMany(COLLECTIONS.RESOURCES, SEED_RESOURCES);
   insertMany(COLLECTIONS.SOURCE_REGISTRY, SEED_SOURCE_REGISTRY);
   insertMany(COLLECTIONS.CONTRIBUTORS, SEED_CONTRIBUTORS);
+  insertMany(COLLECTIONS.PLATFORM_REVIEWS, SEED_PLATFORM_REVIEWS);
   store[COLLECTIONS.SYSTEM_SETTINGS]["global"] =
     DEFAULT_SYSTEM_SETTINGS as unknown as Record<string, unknown>;
 
@@ -116,6 +119,12 @@ function readLocalStore(): DataStore {
     const normalized = {} as DataStore;
     for (const col of Object.values(COLLECTIONS)) {
       normalized[col] = parsed[col] ?? {};
+    }
+    if (Object.keys(normalized[COLLECTIONS.PLATFORM_REVIEWS]).length === 0) {
+      for (const item of SEED_PLATFORM_REVIEWS) {
+        normalized[COLLECTIONS.PLATFORM_REVIEWS][item.id] =
+          item as unknown as Record<string, unknown>;
+      }
     }
     cachedStore = normalized;
     cachedFilePath = filePath;
@@ -426,6 +435,12 @@ export async function getModerationQueue(): Promise<ModerationQueueItem[]> {
 export async function getContactMessages(): Promise<ContactMessage[]> {
   const all = await listCollection<ContactMessage>(COLLECTIONS.CONTACT_MESSAGES);
   return all.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+export async function getPlatformReviews(): Promise<PlatformReview[]> {
+  const all = await listCollection<PlatformReview>(COLLECTIONS.PLATFORM_REVIEWS);
+  const items = all.length > 0 ? all : SEED_PLATFORM_REVIEWS;
+  return [...items].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
 export async function resetAndSeedLocalStore(): Promise<void> {
