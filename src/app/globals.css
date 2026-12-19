@@ -317,13 +317,13 @@ body {
 }
 
 .uv-liquid-pill {
-  background: rgba(255, 255, 255, 0.14);
-  backdrop-filter: blur(10px) saturate(125%);
-  -webkit-backdrop-filter: blur(10px) saturate(125%);
-  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.36);
+  backdrop-filter: blur(12px) saturate(135%);
+  -webkit-backdrop-filter: blur(12px) saturate(135%);
+  border: 1px solid rgba(255, 255, 255, 0.72);
   box-shadow:
-    0 8px 24px -14px rgba(14, 116, 214, 0.14),
-    inset 0 1px 1px rgba(255, 255, 255, 0.68);
+    0 10px 26px -14px rgba(10, 27, 51, 0.16),
+    inset 0 1px 1px rgba(255, 255, 255, 0.85);
 }
 
 .dark .uv-liquid-pill {

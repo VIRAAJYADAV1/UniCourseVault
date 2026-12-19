@@ -110,14 +110,20 @@ const FRAGMENT_SHADER = `
 
     // Subtle fresnel / depth tint from top to bottom
     float depthMix = clamp(1.0 - screenUv.y * 0.85, 0.0, 1.0);
+    float diffuse = clamp(dot(normal, lightDir), 0.0, 1.0);
+    float waveContrast = clamp(0.5 + (hR - hL) * 4.5 + (hU - hD) * 4.5, 0.0, 1.0);
 
-    // Light mode: crystal-clear aqua pool water
-    vec3 lightShallow = vec3(0.87, 0.94, 0.99);
-    vec3 lightDeep = vec3(0.67, 0.86, 0.98);
-    vec3 lightBase = mix(lightShallow, lightDeep, depthMix * 0.72 + softSheen * 0.25);
+    // Light mode: crisp daylight azure-aqua water with visible cerulean wave troughs & bright caustics
+    vec3 lightTrough = vec3(0.58, 0.80, 0.96);
+    vec3 lightMid = vec3(0.76, 0.90, 0.99);
+    vec3 lightCrest = vec3(0.95, 0.99, 1.00);
+    vec3 lightBase = mix(lightTrough, lightMid, diffuse * 0.72 + depthMix * 0.28);
+    lightBase = mix(lightBase, lightCrest, smoothstep(0.52, 0.95, waveContrast) * 0.55);
     vec3 lightColor = lightBase
-      + vec3(0.14, 0.24, 0.30) * caustics * 0.55
-      + vec3(1.0, 0.99, 0.95) * spec * 0.78;
+      + vec3(0.20, 0.24, 0.26) * pow(caustics, 1.35) * 0.65
+      - vec3(0.18, 0.10, 0.02) * (1.0 - caustics) * (1.0 - diffuse) * 0.42
+      + vec3(1.0, 0.99, 0.94) * spec * 0.85;
+    lightColor = clamp(lightColor, 0.0, 1.0);
 
     // Dark mode: deep clear sapphire water with cyan-gold reflections
     vec3 darkShallow = vec3(0.03, 0.09, 0.19);
@@ -128,7 +134,7 @@ const FRAGMENT_SHADER = `
       + vec3(0.82, 0.76, 0.52) * spec * 0.65;
 
     vec3 finalColor = mix(lightColor, darkColor, uDark);
-    float alpha = mix(0.76, 0.86, uDark);
+    float alpha = mix(0.84, 0.86, uDark);
 
     gl_FragColor = vec4(finalColor, alpha);
   }

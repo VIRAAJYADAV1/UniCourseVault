@@ -79,11 +79,11 @@ export function WaterClickRipple() {
         } else if (r.tint === "gold") {
           ctx.strokeStyle = isDark
             ? `rgba(231, 200, 102, ${(currentAlpha * 0.55).toFixed(3)})`
-            : `rgba(29, 99, 216, ${(currentAlpha * 0.55).toFixed(3)})`;
+            : `rgba(29, 99, 216, ${(currentAlpha * 0.72).toFixed(3)})`;
         } else {
           ctx.strokeStyle = isDark
             ? `rgba(56, 189, 248, ${currentAlpha.toFixed(3)})`
-            : `rgba(14, 165, 233, ${currentAlpha.toFixed(3)})`;
+            : `rgba(2, 132, 199, ${(currentAlpha * 0.88).toFixed(3)})`;
         }
         ctx.lineWidth = r.lineWidth * (0.45 + 0.55 * fade);
         ctx.stroke();
