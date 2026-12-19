@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { COLLECTIONS } from "@/lib/db/collections";
 import { getById, getUserByEmail, upsertDoc } from "@/lib/db/repository";
@@ -7,6 +8,7 @@ import { verifySameOrigin } from "@/lib/security/csrf";
 import { checkRateLimit, getClientIdentifier } from "@/lib/security/rate-limit";
 import {
   getSessionCookieOptions,
+  hashPassword,
   signLocalSessionToken,
   verifyPassword,
 } from "@/lib/security/session";
@@ -85,8 +87,54 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const user = await getUserByEmail(parsed.data.email);
-    if (!user || !user.passwordHash || !verifyPassword(parsed.data.password, user.passwordHash)) {
+    const normalizedEmail = parsed.data.email.trim().toLowerCase();
+    const envAdminEmail = process.env.EDUVAULT_ADMIN_EMAIL?.trim().toLowerCase();
+    const envAdminPassword = process.env.EDUVAULT_ADMIN_PASSWORD;
+
+    const timingSafeMatch = (a: string, b: string) => {
+      const ha = crypto.createHash("sha256").update(a).digest();
+      const hb = crypto.createHash("sha256").update(b).digest();
+      return crypto.timingSafeEqual(ha, hb);
+    };
+
+    const isConfiguredAdmin =
+      Boolean(envAdminEmail && envAdminPassword && envAdminPassword.length >= 12) &&
+      timingSafeMatch(normalizedEmail, envAdminEmail!) &&
+      timingSafeMatch(parsed.data.password, envAdminPassword!);
+
+    let user = await getUserByEmail(normalizedEmail);
+    if (isConfiguredAdmin) {
+      const now = new Date().toISOString();
+      if (!user) {
+        user = {
+          id: "usr-super-admin-owner",
+          email: envAdminEmail!,
+          emailVerified: true,
+          displayName: "Platform Owner",
+          role: "super_admin",
+          preferredCourseIds: [],
+          notificationSettings: {
+            emailModerationUpdates: true,
+            emailNewResources: true,
+            inAppAlerts: true,
+          },
+          passwordHash: hashPassword(envAdminPassword!),
+          isDisabled: false,
+          createdAt: now,
+          updatedAt: now,
+        };
+        await upsertDoc(COLLECTIONS.USER_PROFILES, user);
+      } else if (user.role !== "super_admin" || !user.emailVerified) {
+        user = {
+          ...user,
+          role: "super_admin",
+          emailVerified: true,
+          isDisabled: false,
+          updatedAt: now,
+        };
+        await upsertDoc(COLLECTIONS.USER_PROFILES, user);
+      }
+    } else if (!user || !user.passwordHash || !verifyPassword(parsed.data.password, user.passwordHash)) {
       return NextResponse.json({ error: "Invalid email or password." }, { status: 401 });
     }
 
